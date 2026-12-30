@@ -1,1 +1,49 @@
 # Sthira
+
+Sthira (Sanskrit for "steady") is a beginner yoga coach that runs in the browser. It watches your pose through the camera, counts reps and holds, and corrects you by voice.
+
+**Try it:** https://sush0408.github.io/Sthira/
+
+- No server and no account. Pose tracking runs on your device, and video never leaves it.
+- Works in Chrome and Safari on phone, iPad and laptop.
+- Two starter routines: floor (cat-cow, bridge, knees to chest, lying twist, rest) and standing (mountain reach, chair, warrior two, standing breath).
+- A camera check at the start tells you aloud how to move the phone or mat until it sees you head to feet.
+- If it can't see a pose clearly, it times that step instead of getting stuck. A voice-only mode works with no camera.
+
+## Status
+
+Early. The pose rules were tested with simulated poses, not yet with many real people, so the angle thresholds are first guesses. Expect miscounts, and please open an issue with what you saw.
+
+This is a practice guide, not a teacher and not medical advice. Move gently and stop if anything hurts.
+
+## Setup
+
+1. Lay the mat with its long side facing the phone, 2 to 3 metres away.
+2. Floor routine: phone low and turned sideways. Standing routine: phone upright at waist height.
+3. Keep the light in front of you, not behind.
+
+## Run locally
+
+It is plain static files with no build step. The camera needs `https` or `localhost`:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## How it works
+
+- `index.html`: the page, camera, skeleton drawing and voice (the browser's speech synthesis).
+- `coach.js`: joint-angle maths, the routines and the session engine. It has no DOM code, so it can be tested under Node.
+- `vendor/` and `model/`: MediaPipe Pose Landmarker (see `NOTICE.md`).
+
+Each step in `ROUTINES` is either `reps` (a signal that swings, such as hip angle in bridge) or `hold` (an `inPose` test plus a spoken `fix`). To add a pose, add a step with those functions.
+
+## Contributing
+
+Useful help: testing with real bodies and reporting where it miscounts, tuning thresholds, adding poses (surya namaskar is the obvious next one), and voices in Indian languages.
+
+## Licence
+
+MIT for this project's code. MediaPipe files are Apache 2.0, see `NOTICE.md`.

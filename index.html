@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sthira</title>
+<meta name="claude:search" content="Sthira is a beginner yoga coach that watches your pose through the camera, counts repetitions and holds, and corrects you by voice. Pick a floor or standing routine, see how to place the mat and phone, then follow along; a voice-only mode works without a camera. Marigold and deep brown, with a skeleton overlay on the live video. Also known as an AI yoga trainer or pose tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6b21b,#20140a);--ink:light-dark(#2a1808,#fbeed3);--card:light-dark(#fff8e8,#2f1f10);--line:light-dark(#2a180833,#fbeed333);--acc:light-dark(#a80f4a,#ff86b0);--btn:light-dark(#2a1808,#f6b21b);--btn-ink:light-dark(#fff8e8,#20140a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+claude-header{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;font-size:14px;font-weight:600;flex:none;--claude-background:transparent;--claude-color:var(--ink)}
+main{flex:1;overflow-y:auto;padding:8px max(16px,5vw) 24px}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 8px;font-weight:800}
+h2{font-size:20px;line-height:1.2;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px;max-width:62ch}
+small,.small{font-size:14px}
+button{font:600 17px/1 Mukta,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--btn);background:var(--btn);color:var(--btn-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+button:focus-visible,label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5}
+.wrap{max-width:1040px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.card{background:var(--card);border-radius:20px;padding:16px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pick input{position:absolute;opacity:0}
+.pick label{display:block;border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;line-height:1.25}
+.pick label:has(:checked){border-color:var(--ink);background:var(--bg)}
+.pick b{display:block}
+ol{margin:0;padding:0;list-style:none}
+li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+li span:last-child{white-space:nowrap;font-weight:600}
+li i{font-size:14px;opacity:.75;display:block;line-height:1.2}
+svg{display:block;width:100%;height:auto}
+.tips{margin:10px 0 0;padding:0}.tips li{display:block;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#msg{color:var(--acc);font-weight:600;margin:12px 0 0}
+/* session */
+#stage{display:none;flex:1;flex-direction:column;min-height:0}
+body.on main{display:none}body.on #stage{display:flex}
+#view{flex:1;min-height:0;background:#160d05;display:grid;place-items:center;position:relative;overflow:hidden}
+canvas{max-width:100%;max-height:100%;display:block}
+#blind{color:#fbeed3;padding:20px max(16px,5vw);font-size:20px;line-height:1.4;max-width:34em}
+#chip{position:absolute;top:10px;left:10px;background:#160d05cc;color:#fbeed3;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+#chip.ok{background:#a80f4a}
+#load{position:absolute;inset:auto 16px 16px;color:#fbeed3;font-size:15px}
+#panel{flex:none;background:var(--card);padding:12px max(16px,5vw) max(12px,env(safe-area-inset-bottom))}
+#bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:10px}#bar div{height:100%;width:0;background:var(--acc)}
+#head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#name{font-size:22px;font-weight:800;line-height:1.15}#sk{font-size:14px;opacity:.75}
+#num{font-size:44px;font-weight:800;line-height:1;white-space:nowrap}
+#cue{min-height:3em;margin:8px 0;font-size:17px;line-height:1.35}
+#panel .row{margin-top:0}#panel button{min-height:44px;padding:0 16px;font-size:16px}
+@media (min-width:800px) and (min-height:500px){#stage{flex-direction:row}#panel{width:360px;display:flex;flex-direction:column;justify-content:center}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<claude-header><span>Sthira</span></claude-header>
+<main><div class="wrap">
+  <h1>Sthira</h1>
+  <p>Your steady yoga coach. Prop up your phone, press start and follow the voice. It watches your pose through the camera, counts for you and tells you what to fix.</p>
+  <div class="grid">
+    <section class="card">
+      <h2>Pick a routine</h2>
+      <div class="pick" id="pick"></div>
+      <ol id="steps"></ol>
+      <div class="row">
+        <button id="go-cam">Start with camera</button>
+        <button id="go-voice" class="ghost">Voice only</button>
+      </div>
+      <p id="msg" role="status"></p>
+    </section>
+    <section class="card">
+      <h2>Place your mat and phone</h2>
+      <svg id="plan" viewBox="0 0 340 250" role="img" aria-label="Top view: mat with its long side facing the phone, 2 to 3 metres away">
+        <path d="M170 232 L22 62 H318 Z" fill="var(--bg)" opacity=".55"/>
+        <rect x="60" y="34" width="220" height="62" rx="6" fill="var(--acc)"/>
+        <text x="170" y="71" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">Mat, long side to the phone</text>
+        <path d="M170 104 V206" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>
+        <rect x="190" y="142" width="74" height="26" rx="13" fill="var(--card)"/>
+        <text x="227" y="160" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="800">2–3 m</text>
+        <rect id="ph" x="148" y="214" width="44" height="22" rx="5" fill="var(--ink)"/>
+        <text x="60" y="230" fill="var(--ink)" font-size="15" font-weight="600" id="phl">Phone</text>
+        <circle cx="300" cy="212" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="300" y="242" text-anchor="middle" fill="var(--ink)" font-size="13">Light here</text>
+      </svg>
+      <ol class="tips" id="tips"></ol>
+      <p class="small" style="margin:10px 0 0">When you start, the coach checks the picture and tells you aloud if the phone or mat needs to move.</p>
+    </section>
+  </div>
+  <p class="small" style="margin-top:16px">Video stays on your device: the pose tracking runs inside this page. This is a practice guide, not a teacher or medical advice. Move gently and stop if anything hurts.</p>
+</div></main>
+
+<div id="stage">
+  <div id="view">
+    <canvas id="cv" hidden></canvas>
+    <div id="blind" hidden></div>
+    <div id="chip">Starting…</div>
+    <div id="load"></div>
+  </div>
+  <div id="panel">
+    <div id="bar"><div></div></div>
+    <div id="head"><div><div id="name"></div><div id="sk"></div></div><div id="num"></div></div>
+    <div id="cue" aria-live="polite"></div>
+    <div class="row">
+      <button id="pause">Pause</button>
+      <button id="skip" class="ghost">Skip</button>
+      <button id="voice" class="ghost">Voice on</button>
+      <button id="flip" class="ghost">Flip camera</button>
+      <button id="end" class="ghost">End</button>
+    </div>
+  </div>
+</div>
+<video id="vid" playsinline muted hidden></video>
+
+<script type="module">
+import { ROUTINES, Session, features } from './coach.js'
+{
+const $ = id => document.getElementById(id)
+const store = { get: k => { try { return localStorage.getItem('yc.' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('yc.' + k, v) } catch {} } }
+const TIPS = {
+  floor: ['Phone low: on the floor or a low stool, leaning on something steady.', 'Turn the phone sideways so your whole length fits.', 'Lie with your side to the camera, not your feet or head.', 'Keep the light in front of you, not a bright window behind.'],
+  stand: ['Phone upright at waist height, on a table or shelf.', 'Stand in the middle of the mat, facing the phone.', 'Leave room to step your feet wide and reach up.', 'Keep the light in front of you, not a bright window behind.']
+}
+let routine = ROUTINES.find(r => r.id === store.get('routine')) || ROUTINES[0]
+let voiceOn = store.get('voice') !== '0'
+
+// home
+$('pick').innerHTML = ROUTINES.map(r => `<label><input type="radio" name="r" id="r-${r.id}" value="${r.id}"><b>${r.name}</b><small>about ${r.mins} min</small></label>`).join('')
+function showRoutine() {
+  $('r-' + routine.id).checked = true
+  $('steps').innerHTML = routine.steps.map(s => `<li><span>${s.name}<i>${s.sk}</i></span><span>${s.kind === 'reps' ? s.target + ' times' : s.target + ' sec'}</span></li>`).join('')
+  $('tips').innerHTML = TIPS[routine.id].map(t => `<li>${t}</li>`).join('')
+  const low = routine.id === 'floor', ph = $('ph')
+  ph.setAttribute('width', low ? 44 : 22); ph.setAttribute('height', low ? 22 : 36); ph.setAttribute('x', low ? 148 : 159); ph.setAttribute('y', low ? 214 : 208)
+  $('phl').textContent = low ? 'Phone, low' : 'Phone, waist high'
+}
+showRoutine()
+$('pick').addEventListener('change', e => { routine = ROUTINES.find(r => r.id === e.target.value); store.set('routine', routine.id); showRoutine() })
+
+// voice: Claude's voice where the page is given it, else the browser's own
+let tts = null
+window.claude?.use?.('tts').then(t => { tts = t }).catch(() => {})
+function webSay(text) {
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; u.rate = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u) } catch {}
+}
+function say(text) {
+  $('cue').textContent = text
+  if (!voiceOn) return
+  if (!tts) return webSay(text)
+  tts.speak(text).catch(e => { if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) { tts = null; webSay(text) } })
+}
+function hush() { try { tts?.stop() } catch {} try { speechSynthesis.cancel() } catch {} }
+
+// session
+const cv = $('cv'), ctx = cv.getContext('2d'), vid = $('vid')
+const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]]
+let sess = null, pose = null, stream = null, facing = 'user', paused = false, pausedAt = 0, offset = 0, raf = 0, timer = 0, lastDet = 0, lastTs = 0, feat = null, marks = null, lock = null, startedAt = 0
+const clock = () => performance.now() - offset
+
+async function loadPose() {
+  if (pose) return pose
+  const load = $('load')
+  load.textContent = 'Loading the pose tracker…'
+  const { PoseLandmarker } = await import('./vendor/vision_bundle.js')
+  const res = await fetch('./model/pose_landmarker_lite.bin')
+  if (!res.ok) throw new Error('model ' + res.status)
+  const parts = []; let got = 0
+  for (const rd = res.body.getReader(); ;) {
+    const { done, value } = await rd.read(); if (done) break
+    parts.push(value); got += value.length; load.textContent = `Loading the pose tracker… ${(got / 1048576).toFixed(1)} of 5.5 MB`
+  }
+  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length }
+  const files = { wasmLoaderPath: new URL('vendor/vision_wasm_internal.js', document.baseURI).href, wasmBinaryPath: new URL('vendor/vision_wasm_internal.wasm', document.baseURI).href }
+  const make = delegate => PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: buf, delegate }, runningMode: 'VIDEO', numPoses: 1 })
+  load.textContent = 'Starting the pose tracker…'
+  try { pose = await make('GPU') } catch { pose = await make('CPU') }
+  pose.remake = async () => { pose = await make('CPU') }
+  load.textContent = ''
+  return pose
+}
+async function openCamera() {
+  stream?.getTracks().forEach(t => t.stop())
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
+  vid.srcObject = stream; await vid.play()
+}
+function draw() {
+  const w = vid.videoWidth, h = vid.videoHeight
+  if (!w) return
+  if (cv.width !== w) { cv.width = w; cv.height = h }
+  ctx.save()
+  if (facing === 'user') { ctx.translate(w, 0); ctx.scale(-1, 1) }
+  ctx.drawImage(vid, 0, 0, w, h)
+  if (marks) {
+    const ok = sess?.ok, on = i => (marks[i].visibility ?? 1) > 0.4
+    ctx.lineWidth = Math.max(3, w / 160); ctx.lineCap = 'round'; ctx.strokeStyle = ok ? '#ff86b0' : '#ffffff'
+    for (const [a, b] of BONES) if (on(a) && on(b)) { ctx.beginPath(); ctx.moveTo(marks[a].x * w, marks[a].y * h); ctx.lineTo(marks[b].x * w, marks[b].y * h); ctx.stroke() }
+    ctx.fillStyle = '#f6b21b'
+    for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) if (on(i)) { ctx.beginPath(); ctx.arc(marks[i].x * w, marks[i].y * h, ctx.lineWidth * 1.3, 0, 7); ctx.fill() }
+  }
+  ctx.restore()
+}
+function detect(now) {
+  if (!pose || vid.readyState < 2 || now - lastDet < 50) return
+  lastDet = now
+  const ts = Math.max(lastTs + 1, Math.round(now)); lastTs = ts
+  try {
+    const r = pose.detectForVideo(vid, ts)
+    marks = r.landmarks?.[0] || null
+    feat = marks ? features(marks, r.worldLandmarks[0], vid.videoWidth / vid.videoHeight) : null
+  } catch (e) { marks = feat = null; const p = pose; pose = null; p.remake?.().catch(() => {}) }
+}
+function paint() {
+  const v = sess.view
+  $('name').textContent = sess.done ? 'Session done' : v.name
+  $('sk').textContent = sess.done ? `${Math.max(1, Math.round((performance.now() - startedAt) / 60000))} min · session ${store.get('n') || 1}` : v.kind === 'frame' ? 'Finding the best view' : `${v.sk} · step ${v.i + 1} of ${v.n}`
+  $('num').textContent = sess.done || v.kind === 'frame' ? '' : v.kind === 'reps' ? `${v.count} / ${v.target}` : Math.max(0, Math.ceil(v.target - v.held)) + ' s'
+  $('bar').firstElementChild.style.width = (sess.done ? 100 : (Math.max(v.i, 0) + Math.min(1, v.frac)) / v.n * 100) + '%'
+  const chip = $('chip'), cam = !sess.blindAll
+  chip.textContent = paused ? 'Paused' : sess.done ? 'Done' : !cam ? 'Voice only' : !pose ? 'Loading…' : v.blind ? 'Timing this one' : v.ok ? 'Tracking you' : feat?.seen ? 'Watching' : 'Looking for you'
+  chip.className = v.ok && !paused ? 'ok' : ''
+  if (!cam) $('blind').textContent = sess.done ? 'Well done. Take a moment before you get up.' : sess.e ? sess.e.how : ''
+}
+function frame() {
+  raf = requestAnimationFrame(frame)
+  const now = performance.now()
+  detect(now); draw()
+  if (!paused && pose) sess.tick(clock(), feat)
+  paint(); if (sess.done) finish()
+}
+function finish() {
+  if (finish.done) return; finish.done = true
+  store.set('n', (+store.get('n') || 0) + 1); paint()
+  $('pause').hidden = $('skip').hidden = $('flip').hidden = true; $('end').textContent = 'Back to start'
+}
+async function begin(cam) {
+  const msg = $('msg'); msg.textContent = ''
+  if (cam) {
+    try { await openCamera() } catch (e) {
+      msg.textContent = e?.name === 'NotFoundError' ? 'No camera found on this device. You can still use Voice only.'
+        : 'The camera is not available here. The Claude phone app blocks it: open this page in Chrome or Safari, or use Voice only for now.'
+      return
+    }
+  }
+  document.body.classList.add('on'); finish.done = false; paused = false; offset = performance.now(); startedAt = performance.now(); feat = marks = null
+  $('pause').hidden = $('skip').hidden = false; $('pause').textContent = 'Pause'; $('end').textContent = 'End'; $('flip').hidden = !cam
+  cv.hidden = !cam; $('blind').hidden = cam; $('load').textContent = ''
+  sess = new Session(routine, { say, blind: !cam })
+  try { lock = await navigator.wakeLock?.request('screen') } catch {}
+  if (cam) {
+    say('Getting the camera ready.'); paint(); raf = requestAnimationFrame(frame)
+    try { await loadPose() } catch (e) {
+      $('load').textContent = 'The pose tracker could not load, so this session is voice only.'
+      sess = new Session(routine, { say, blind: true })
+      cv.hidden = true; $('blind').hidden = false; $('flip').hidden = true; pose = { detectForVideo: () => ({}) }
+    }
+    offset = performance.now(); sess.start(0)
+  } else {
+    sess.start(0); paint()
+    timer = setInterval(() => { if (!paused) sess.tick(clock(), null); paint(); if (sess.done) finish() }, 200)
+  }
+}
+function stop() {
+  cancelAnimationFrame(raf); clearInterval(timer); hush()
+  stream?.getTracks().forEach(t => t.stop()); stream = null; vid.srcObject = null
+  try { lock?.release() } catch {} lock = null
+  if (pose && !pose.detectForVideo.length) pose = null
+  sess = null; document.body.classList.remove('on')
+}
+$('go-cam').onclick = () => begin(true)
+$('go-voice').onclick = () => begin(false)
+$('end').onclick = stop
+$('skip').onclick = () => { if (sess && !sess.done) { hush(); sess.skip(clock()) } }
+$('pause').onclick = () => {
+  paused = !paused
+  if (paused) { pausedAt = performance.now(); hush() } else { offset += performance.now() - pausedAt; say(sess.cue || 'Carry on.') }
+  $('pause').textContent = paused ? 'Resume' : 'Pause'
+}
+function showVoice() { $('voice').textContent = voiceOn ? 'Voice on' : 'Voice off'; $('voice').setAttribute('aria-pressed', voiceOn) }
+$('voice').onclick = () => { voiceOn = !voiceOn; store.set('voice', voiceOn ? '1' : '0'); if (!voiceOn) hush(); showVoice() }
+showVoice()
+$('flip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera() } catch { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera() } catch {} } }
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && sess) { try { lock = await navigator.wakeLock?.request('screen') } catch {} } })
+}
+</script>
+</body>
+</html>
