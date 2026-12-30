@@ -10,6 +10,15 @@ Sthira (Sanskrit for "steady") is a beginner yoga coach that runs in the browser
 - A camera check at the start tells you aloud how to move the phone or mat until it sees you head to feet.
 - If it can't see a pose clearly, it times that step instead of getting stuck. A voice-only mode works with no camera.
 
+## Install as an app
+
+Sthira is a PWA. Open the link above on your phone, then:
+
+- Android (Chrome): tap **Install** on the home page, or menu > Add to Home screen.
+- iPhone and iPad (Safari): Share > Add to Home Screen.
+
+It then opens full screen and works offline after the first load.
+
 ## Status
 
 Early. The pose rules were tested with simulated poses, not yet with many real people, so the angle thresholds are first guesses. Expect miscounts, and please open an issue with what you saw.
@@ -35,10 +44,15 @@ Then open http://localhost:8000.
 ## How it works
 
 - `index.html`: the page, camera, skeleton drawing and voice (the browser's speech synthesis).
+- `manifest.webmanifest`, `sw.js`, `icons/`: the installable app shell and offline cache.
 - `coach.js`: joint-angle maths, the routines and the session engine. It has no DOM code, so it can be tested under Node.
 - `vendor/` and `model/`: MediaPipe Pose Landmarker (see `NOTICE.md`).
 
 Each step in `ROUTINES` is either `reps` (a signal that swings, such as hip angle in bridge) or `hold` (an `inPose` test plus a spoken `fix`). To add a pose, add a step with those functions.
+
+## Native apps
+
+Planned. `coach.js` has no browser code in it, so the same pose rules and session engine can drive a native shell. The likely first step is wrapping this web app with Capacitor for the Play Store and App Store, then moving the camera and pose tracking to the native MediaPipe SDKs if performance needs it.
 
 ## Contributing
 
