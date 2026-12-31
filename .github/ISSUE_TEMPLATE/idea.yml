@@ -1,0 +1,14 @@
+name: Pose, session or feature idea
+description: Suggest a new pose, a session for the library, or a feature
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Who is it for, and why does it help?
