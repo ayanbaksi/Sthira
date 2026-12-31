@@ -276,13 +276,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   <p class="small" style="margin:14px 0 0">Video stays on your device: the pose tracking runs inside this page. This is a practice guide, not a teacher or medical advice. Move gently and stop if anything hurts.</p>
 </div></main>
 
-<div class="sheet" id="sh-detail"><div class="panel" role="dialog" aria-label="Session">
+<div class="sheet" id="sh-detail"><div class="panel" role="dialog" aria-modal="true" aria-label="Session">
   <button class="x" data-close aria-label="Close">×</button>
   <div class="body" id="d-body"></div>
   <div class="foot"><div class="cta"><button id="go-cam">Start with camera</button><button id="go-voice" class="ghost">Voice only</button></div><p id="msg" role="status"></p></div>
 </div></div>
 
-<div class="sheet" id="sh-build"><div class="panel" role="dialog" aria-label="Build a session">
+<div class="sheet" id="sh-build"><div class="panel" role="dialog" aria-modal="true" aria-label="Build a session">
   <button class="x" data-close aria-label="Close">×</button>
   <div class="body">
     <h2>Build a session</h2>
@@ -296,12 +296,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   <div class="foot"><div class="cta"><button id="b-save">Save session</button></div></div>
 </div></div>
 
-<div class="sheet" id="sh-hist"><div class="panel" role="dialog" aria-label="Practice history">
+<div class="sheet" id="sh-hist"><div class="panel" role="dialog" aria-modal="true" aria-label="Practice history">
   <button class="x" data-close aria-label="Close">×</button>
   <div class="body" id="h-body"></div>
 </div></div>
 
-<div class="sheet" id="sh-set"><div class="panel" role="dialog" aria-label="Voice and settings">
+<div class="sheet" id="sh-set"><div class="panel" role="dialog" aria-modal="true" aria-label="Voice and settings">
   <button class="x" data-close aria-label="Close">×</button>
   <div class="body">
     <h2>Voice and settings</h2>
@@ -328,11 +328,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 <div id="stage" data-kind="frame">
   <canvas id="cv" hidden></canvas>
   <div id="blind" hidden></div>
-  <div id="guide"></div>
+  <div id="guide" aria-hidden="true"></div>
   <button id="ref" aria-label="Reference pose. Tap to enlarge."><svg class="fig" viewBox="0 -8 200 142"><rect id="rf-mat"/><path id="rf-far"/><path id="rf-spine"/><path id="rf-near"/><circle id="rf-head" r="9"/></svg><span id="rf-l"></span></button>
   <div id="top">
     <div id="segs"></div>
-    <div id="head"><div><div id="name"></div><div id="sk"></div></div><div id="chip">Starting</div></div>
+    <div id="head"><div><div id="name"></div><div id="sk"></div></div><div id="chip" role="status">Starting</div></div>
     <div id="load"></div>
   </div>
   <div id="intro">
@@ -354,7 +354,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     </div>
   </div>
   <div id="card"><small id="card-n"></small><b id="card-t"></b><span id="card-s"></span></div>
-  <div id="veil">Paused</div>
+  <div id="veil" aria-hidden="true">Paused</div>
   <div id="fin">
     <div class="tick"><i style="--a:0deg"></i><i style="--a:45deg"></i><i style="--a:90deg"></i><i style="--a:135deg"></i><i style="--a:180deg"></i><i style="--a:225deg"></i><i style="--a:270deg"></i><i style="--a:315deg"></i><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M30 52l14 14 27-30"/></svg></div>
     <b>Session done</b>
@@ -436,9 +436,24 @@ function showLib() {
   $('lib').innerHTML = TEMPLATES.filter(t => matches(t, filter)).map(tcard).join('')
   $('mine').innerHTML = customs.filter(t => matches(t, filter)).map(tcard).join('') + '<button class="tcard new" data-id="new"><span class="thumb plus">+</span><b>Build your own</b><span class="small">Pick the poses and times</span></button>'
 }
-const openSheet = id => $(id).classList.add('open')
-const closeSheets = () => document.querySelectorAll('.sheet.open').forEach(el => el.classList.remove('open'))
-document.addEventListener('click', e => { if (e.target.classList?.contains('sheet') || e.target.closest?.('[data-close]')) e.target.closest('.sheet').classList.remove('open') })
+// sheets behave as dialogs: the page behind is inert, focus moves in and comes back, Escape closes
+let opener = null
+function openSheet(id) {
+  if (!document.querySelector('.sheet.open')) opener = document.activeElement
+  $(id).classList.add('open'); document.querySelector('main').inert = true
+  setTimeout(() => $(id).querySelector('.x')?.focus(), 60)
+}
+function closeSheets(only) {
+  (only ? [only] : [...document.querySelectorAll('.sheet.open')]).forEach(el => el.classList.remove('open'))
+  if (!document.querySelector('.sheet.open')) { document.querySelector('main').inert = document.body.classList.contains('on'); const o = opener; opener = null; if (o?.isConnected && !document.body.classList.contains('on')) o.focus() }
+}
+document.addEventListener('click', e => { if (e.target.classList?.contains('sheet') || e.target.closest?.('[data-close]')) closeSheets(e.target.closest('.sheet')) })
+document.addEventListener('keydown', e => {
+  const sheets = document.querySelectorAll('.sheet.open')
+  if (e.key === 'Escape' && sheets.length) { e.preventDefault(); closeSheets(sheets[sheets.length - 1]) }
+  // in a session, Space pauses and resumes unless a button has the focus
+  if (e.key === ' ' && document.body.classList.contains('on') && !e.target.closest('button, input, select')) { e.preventDefault(); $('pause').click() }
+})
 function showDetail() {
   routine = buildRoutine(cur, scale)
   $('d-body').innerHTML = `<div class="band">${figureSVG(cur.cover || cur.items[0]?.[0])}</div>
@@ -836,7 +851,7 @@ async function begin(cam) {
   stage.classList.toggle('novid', !cam); $('ref').classList.remove('big'); refKey = ''
   sess = new Session(routine, { say, blind: !cam, explain, steadySound: hum && voiceOn }); closeSheets()
   cancelAnimationFrame(refRaf); refRaf = requestAnimationFrame(drawRef)
-  document.body.classList.add('on')
+  document.body.classList.add('on'); document.querySelector('main').inert = true
   try { lock = await navigator.wakeLock?.request('screen') } catch {}
   if (cam) {
     note = 'Getting the camera ready.'; say(note); paint(); raf = requestAnimationFrame(frame)
@@ -857,7 +872,7 @@ function stop() {
   stream?.getTracks().forEach(t => t.stop()); stream = null; vid.srcObject = null
   try { lock?.release() } catch {} lock = null
   if (pose && !pose.detectForVideo.length) pose = null
-  sess = null; document.body.classList.remove('on'); showStat()
+  sess = null; document.body.classList.remove('on'); document.querySelector('main').inert = false; showStat()
 }
 function setPause() {
   $('pause-i').setAttribute('d', paused ? 'M7 4l13 8-13 8z' : 'M8 5v14M16 5v14'); $('pause-t').textContent = paused ? 'Resume' : 'Pause'
