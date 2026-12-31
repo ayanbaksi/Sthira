@@ -102,6 +102,14 @@ Planned. `coach.js` has no browser code in it, so the same pose rules and sessio
 
 Useful help: testing with real bodies and reporting where it miscounts, tuning thresholds, adding poses (surya namaskar is the obvious next one), and voices in Indian languages.
 
+## Contributors
+
+Thanks to everyone who has improved Sthira.
+
+- [Ayan Baksi](https://github.com/ayanbaksi): Steady Sound, the hum that settles as you become still ([#15](https://github.com/sush0408/Sthira/pull/15)), and the contributing guide for it ([#16](https://github.com/sush0408/Sthira/pull/16))
+
+Your name belongs here too: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Built by and sponsored by
 
 <table>
