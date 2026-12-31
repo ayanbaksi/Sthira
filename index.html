@@ -54,7 +54,12 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #gear{width:48px;height:48px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;transition:transform .3s var(--ease)}
 #gear:active{transform:rotate(40deg) scale(.94)}
 #gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#stat{display:inline-flex;margin-top:12px;background:var(--btn);color:var(--btn-ink);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600}
+#stat{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;padding:0 16px;font-size:15px;font-weight:600}
+.nums{display:flex;gap:22px;margin:4px 0 14px}.nums div{display:grid}.nums strong{font-size:34px;line-height:1.05}.nums span{font-size:14px;opacity:.8}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:110px;margin-bottom:4px}
+.week i{display:block;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:3px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;margin-bottom:14px}
+.plain li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,5vw)) 14px;padding:2px max(16px,5vw)}
 .scroll::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-size:15px;white-space:nowrap;transition:background .25s,color .25s,transform .2s var(--ease)}
@@ -239,7 +244,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     <div class="sun"><i></i><i></i><i></i></div>
     <div class="hrow"><h1>Sthira</h1><button id="gear" aria-label="Voice and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
     <p>Your steady yoga coach. Pick a session, prop up your phone and follow the voice.</p>
-    <div id="stat" hidden></div>
+    <button id="stat" hidden aria-label="Practice history"></button>
   </div>
   <div id="chips" class="scroll" role="group" aria-label="Focus"></div>
   <h2>My sessions</h2>
@@ -289,6 +294,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     <div id="b-pick" hidden></div>
   </div>
   <div class="foot"><div class="cta"><button id="b-save">Save session</button></div></div>
+</div></div>
+
+<div class="sheet" id="sh-hist"><div class="panel" role="dialog" aria-label="Practice history">
+  <button class="x" data-close aria-label="Close">×</button>
+  <div class="body" id="h-body"></div>
 </div></div>
 
 <div class="sheet" id="sh-set"><div class="panel" role="dialog" aria-label="Voice and settings">
@@ -377,8 +387,28 @@ let voiceOn = store.get('voice') !== '0'
 function showStat() {
   const n = +store.get('n') || 0, k = streak(), el = $('stat')
   el.hidden = !n
-  el.textContent = `${n} session${n === 1 ? '' : 's'} done` + (k > 1 ? ` · ${k} day streak` : '')
+  el.textContent = `${n} session${n === 1 ? '' : 's'} done` + (k > 1 ? ` · ${k} day streak` : '') + ' ›'
 }
+// practice history, kept on this device only
+const logs = () => getJSON('log', []).filter(e => e && e.t)
+function showHistory() {
+  const log = logs(), n = +store.get('n') || 0, now = new Date(), day = 86400000
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - 6 * day
+  const week = Array.from({ length: 7 }, (_, i) => { const from = start + i * day; return { d: new Date(from), m: log.filter(e => e.t >= from && e.t < from + day).reduce((a, e) => a + (e.m || 0), 0) } })
+  const max = Math.max(1, ...week.map(w => w.m)), total = week.reduce((a, w) => a + w.m, 0)
+  const count = {}; for (const e of log) for (const id of e.p || []) count[id] = (count[id] || 0) + 1
+  const top = Object.keys(count).filter(id => POSES[id]).sort((a, b) => count[b] - count[a]).slice(0, 5)
+  $('h-body').innerHTML = `<h2>Practice history</h2>
+    <div class="nums"><div><strong>${total}</strong><span>min this week</span></div><div><strong>${n}</strong><span>sessions</span></div><div><strong>${streak()}</strong><span>day streak</span></div></div>
+    <div class="week" role="img" aria-label="Minutes per day over the last 7 days: ${week.map(w => w.d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + w.m).join(', ')}">${week.map(w => `<i style="height:${Math.round(w.m / max * 100)}%"></i>`).join('')}</div>
+    <div class="wk">${week.map(w => `<span>${esc(w.d.toLocaleDateString(undefined, { weekday: 'short' }))}<br><b>${w.m || ''}</b></span>`).join('')}</div>
+    ${top.length ? `<h2>Most practised</h2><ol class="plain">${top.map(id => `<li><span>${POSES[id].name}</span><b>${count[id]} time${count[id] === 1 ? '' : 's'}</b></li>`).join('')}</ol>` : ''}
+    <h2 style="margin-top:14px">Recent sessions</h2>
+    ${log.length ? `<ol class="plain">${log.slice(-20).reverse().map(e => `<li><span>${esc(e.n || 'Session')}</span><span>${esc(new Date(e.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))} · ${e.m || 1} min</span></li>`).join('')}</ol>` : '<p class="small">Sessions you finish from now on are listed here.</p>'}
+    <p class="small" style="margin-top:12px">Your history stays on this device.</p>`
+  $('h-body').scrollTop = 0; openSheet('sh-hist')
+}
+$('stat').onclick = showHistory
 
 // session library: built-in templates plus the person's own saved sessions
 const SCALES = [[0.7, 'Short'], [1, 'Normal'], [1.4, 'Long']]
@@ -779,7 +809,9 @@ function finish() {
   if (done) return; done = true
   const n = (+store.get('n') || 0) + 1; store.set('n', n)
   const d = days(), t = dayKey(new Date()); if (!d.includes(t)) { d.push(t); store.set('days', JSON.stringify(d.slice(-400))) }
-  $('st-min').textContent = Math.max(1, Math.round((performance.now() - startedAt) / 60000))
+  const mins = Math.max(1, Math.round((performance.now() - startedAt) / 60000))
+  store.set('log', JSON.stringify([...logs(), { t: Date.now(), id: routine.id, n: routine.name, m: mins, p: [...new Set(routine.steps.map(p => p.id))] }].slice(-300)))
+  $('st-min').textContent = mins
   $('st-n').textContent = n; $('st-streak').textContent = streak()
   const best = sess.stillest, secs = Math.floor(best?.secs || 0)
   $('st-still').hidden = !secs
