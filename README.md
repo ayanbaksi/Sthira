@@ -7,6 +7,7 @@ Sthira (Sanskrit for "steady") is a beginner yoga coach that runs in the browser
 - No server and no account. Pose tracking runs on your device, and video never leaves it.
 - Works in Chrome and Safari on phone, iPad and laptop.
 - Two starter routines: floor (cat-cow, bridge, knees to chest, lying twist, rest) and standing (mountain reach, chair, warrior two, standing breath).
+- Before each pose, a full-screen explanation with a moving figure shows how to do it. "Start now" skips it.
 - A small moving reference figure on the camera screen shows each pose. Tap it to enlarge.
 - A camera check at the start tells you aloud how to move the phone or mat until it sees you head to feet.
 - If it can't see a pose clearly, it times that step instead of getting stuck. A voice-only mode works with no camera.

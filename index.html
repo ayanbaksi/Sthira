@@ -100,13 +100,29 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #ref{font:inherit;color:inherit;position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(84px + env(safe-area-inset-top));width:min(40vw,190px);background:#160d05b8;border:2px solid #fff8e840;border-radius:18px;padding:6px 6px 5px;cursor:pointer;text-shadow:none;transition:width .35s var(--ease),opacity .3s}
 #ref.big{width:min(86vw,420px)}
 #ref svg{width:100%;height:auto}
-#ref path{fill:none;stroke:#fff8e8;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-#ref circle{fill:#f6b21b}
-#ref rect{fill:#a80f4a}
+.fig path{fill:none;stroke:#fff8e8;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.fig circle{fill:#f6b21b}
+.fig rect{fill:#a80f4a}
 #rf-l{display:block;text-align:center;font-size:13px;font-weight:600;line-height:1.25}
 #stage[data-kind=done] #ref{opacity:0;pointer-events:none}
 #stage.novid #ref{left:50%;translate:-50% 0;width:min(64vw,280px)}
 #stage.novid #blind{inset:calc(124px + min(64vw,280px)*.78) 24px 44%;place-items:start center}
+#intro{position:absolute;inset:0;overflow-y:auto;background:#160d05;display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 22px 100px;text-shadow:none;opacity:0;visibility:hidden;transform:scale(1.04);transition:opacity .35s,transform .45s var(--ease),visibility 0s .45s}
+#stage.intro #intro{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .45s var(--ease)}
+#stage.intro #ring,#stage.intro #cue{display:none}
+#stage.intro #bot{background:none}
+#bot{pointer-events:none}#ctl{pointer-events:auto}
+#in-n{font-size:16px;font-weight:600;color:#f6b21b}
+#in-t{font-size:clamp(34px,9vmin,56px);font-weight:800;line-height:1.05}
+#in-s{font-size:17px;opacity:.85}
+#in-figw{width:min(88vw,400px,42vh);margin:6px 0 2px}
+#in-figw svg{width:100%;height:auto}
+#in-v{font-size:14px;font-weight:600;opacity:.85}
+#in-how{font-size:clamp(18px,4.6vmin,22px);line-height:1.35;font-weight:600;max-width:24em;text-wrap:balance;margin:6px 0 0}
+#in-bar{width:min(60vw,240px);height:4px;border-radius:2px;background:#fff8e833;overflow:hidden;margin:12px 0 8px}
+#in-bar i{display:block;height:100%;width:0;background:#f6b21b}
+#in-go{min-height:52px;padding:0 32px;border-radius:999px;border:0;background:#f6b21b;color:#20140a;transition:transform .2s var(--ease)}
+#in-go:active{transform:scale(.95)}
 #guide{position:absolute;inset:14% 7% 34%;border:3px dashed #fff8e8;border-radius:28px;transition:border-color .3s,opacity .3s;opacity:0;pointer-events:none}
 #stage[data-kind=frame] #guide{opacity:1;animation:guide 1.6s ease-in-out infinite}
 #stage.ok #guide{border-color:#ff86b0;border-style:solid;animation:none}
@@ -159,6 +175,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   #stage[data-kind=frame] #cue{text-align:center}
   #ctl{grid-column:1/-1;justify-self:center}#ctl button{min-height:48px;grid-auto-flow:column;align-items:center;gap:6px}
   #guide{inset:20% 5% 30%}#blind{inset:70px 24px 48%}
+  #intro{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"f n" "f t" "f s" "f h" "f b" "f g";column-gap:28px;justify-items:start;text-align:left;padding:16px max(22px,env(safe-area-inset-right)) 70px max(22px,env(safe-area-inset-left))}
+  #in-figw{grid-area:f;width:36vw;align-self:center}#in-n{grid-area:n}#in-t{grid-area:t;font-size:9vmin}#in-s{grid-area:s}#in-how{grid-area:h;font-size:18px}#in-bar{grid-area:b}#in-go{grid-area:g;min-height:44px}
   #ref{top:64px;left:auto;right:max(14px,env(safe-area-inset-right));width:22vw}
   #ref.big{width:46vw}
   #stage.novid #ref{left:auto;translate:none;width:22vw}
@@ -212,11 +230,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   <canvas id="cv" hidden></canvas>
   <div id="blind" hidden></div>
   <div id="guide"></div>
-  <button id="ref" aria-label="Reference pose. Tap to enlarge."><svg viewBox="0 -8 200 142"><rect id="rf-mat"/><path id="rf-far"/><path id="rf-spine"/><path id="rf-near"/><circle id="rf-head" r="9"/></svg><span id="rf-l"></span></button>
+  <button id="ref" aria-label="Reference pose. Tap to enlarge."><svg class="fig" viewBox="0 -8 200 142"><rect id="rf-mat"/><path id="rf-far"/><path id="rf-spine"/><path id="rf-near"/><circle id="rf-head" r="9"/></svg><span id="rf-l"></span></button>
   <div id="top">
     <div id="segs"></div>
     <div id="head"><div><div id="name"></div><div id="sk"></div></div><div id="chip">Starting</div></div>
     <div id="load"></div>
+  </div>
+  <div id="intro">
+    <div id="in-n"></div><div id="in-t"></div><div id="in-s"></div>
+    <div id="in-figw"><svg class="fig" viewBox="0 -8 200 142" role="img" aria-label="How the pose looks"><rect id="in-mat"/><path id="in-far"/><path id="in-spine"/><path id="in-near"/><circle id="in-head" r="9"/></svg><div id="in-v"></div></div>
+    <p id="in-how"></p>
+    <div id="in-bar"><i></i></div>
+    <button id="in-go">Start now</button>
   </div>
   <div id="bot">
     <div id="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle id="arc" cx="60" cy="60" r="54"/></svg><div id="numw"><span id="num"></span><span id="sub"></span></div></div>
@@ -385,7 +410,7 @@ function detect(now) {
 }
 // reference figure: shows the pose for the current step, moving from the start position into it
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches
-let refKey = '', refAt = 0, refRaf = 0
+let refKey = '', refAt = 0, refRaf = 0, introAt = 0
 function drawRef() {
   refRaf = requestAnimationFrame(drawRef)
   if (!sess || sess.done) return
@@ -393,9 +418,11 @@ function drawRef() {
   if (key !== refKey) {
     refKey = key; refAt = performance.now(); $('ref').hidden = !fig
     if (fig) {
-      $('rf-l').textContent = fig.view
-      const m = $('rf-mat'), set = (x, y, w, h, o) => { m.setAttribute('x', x); m.setAttribute('y', y); m.setAttribute('width', w); m.setAttribute('height', h); m.setAttribute('rx', fig.top ? 8 : 2); m.setAttribute('opacity', o) }
-      fig.top ? set(62, 6, 76, 128, 0.45) : set(12, 122, 176, 5, 1)
+      $('rf-l').textContent = $('in-v').textContent = fig.view
+      for (const id of ['rf-mat', 'in-mat']) {
+        const m = $(id), at = fig.top ? [62, 6, 76, 128, 8, 0.45] : [12, 122, 176, 5, 2, 1]
+        for (const [i, k] of ['x', 'y', 'width', 'height', 'rx', 'opacity'].entries()) m.setAttribute(k, at[i])
+      }
     }
   }
   if (!fig) return
@@ -406,22 +433,32 @@ function drawRef() {
     else { const c = ms % 5200; t = c < 700 ? 0 : c < 1900 ? (c - 700) / 1200 : c < 4600 ? 1 : 1 - (c - 4600) / 600; t = t * t * (3 - 2 * t) }
   }
   const f = figureAt(fig, t)
-  $('rf-far').style.opacity = f.side ? 0.5 : 1; $('rf-far').setAttribute('d', f.far); $('rf-near').setAttribute('d', f.near); $('rf-spine').setAttribute('d', f.spine)
-  $('rf-head').setAttribute('cx', f.head[0]); $('rf-head').setAttribute('cy', f.head[1])
+  for (const pre of P.intro ? ['rf-', 'in-'] : ['rf-']) {
+    $(pre + 'far').style.opacity = f.side ? 0.5 : 1; $(pre + 'far').setAttribute('d', f.far); $(pre + 'near').setAttribute('d', f.near); $(pre + 'spine').setAttribute('d', f.spine)
+    $(pre + 'head').setAttribute('cx', f.head[0]); $(pre + 'head').setAttribute('cy', f.head[1])
+  }
 }
 $('ref').onclick = () => $('ref').classList.toggle('big')
+$('in-go').onclick = () => { if (sess) { hush(); sess.skipIntro(clock()) } }
 function paint() {
   const v = sess.view, cam = !sess.blindAll, kind = sess.done ? 'done' : v.kind
   if (P.kind !== kind) { P.kind = kind; stage.dataset.kind = kind }
   if (P.i !== v.i || P.kindCard !== kind) { // new step: title card and progress segments
     P.i = v.i; P.kindCard = kind
-    if (!sess.done) {
+    if (!sess.done && kind === 'frame') {
       $('card-n').textContent = kind === 'frame' ? 'Camera check' : `Step ${v.i + 1} of ${v.n}`
       $('card-t').textContent = kind === 'frame' ? 'Fit your whole body in the frame' : v.name
       $('card-s').textContent = kind === 'frame' ? '' : v.sk
       again($('card'), 'show')
     }
   }
+  // before each pose: a full-screen explanation with the moving figure, which "Start now" cuts short
+  const now = clock(), intro = !sess.done && kind !== 'frame' && v.state === 'setup' && now < v.introUntil
+  if (P.intro !== intro || (intro && P.introI !== v.i)) {
+    P.intro = intro; P.introI = v.i; stage.classList.toggle('intro', intro)
+    if (intro) { $('in-n').textContent = `Step ${v.i + 1} of ${v.n}`; $('in-t').textContent = v.name; $('in-s').textContent = v.sk; $('in-how').textContent = v.how; introAt = now }
+  }
+  if (intro) { const w = Math.round(Math.min(1, (now - introAt) / Math.max(1, v.introUntil - introAt)) * 100); if (P.iw !== w) { P.iw = w; $('in-bar').firstChild.style.width = w + '%' } }
   const segs = $('segs').children
   for (let j = 0; j < segs.length; j++) {
     const w = sess.done || j < v.i ? 100 : j === v.i ? Math.round(Math.min(1, v.frac) * 100) : 0

@@ -218,9 +218,12 @@ export class Session {
       said: {}, last: now, phase: -1, ok: false
     })
     this.speak(lead + (i ? 'Next, ' : 'First, ') + e.name + '. ' + e.how, now)
+    this.introUntil = this.quiet // while the pose is being explained
     this.setupBy = this.quiet + 20000
   }
   skip(now) { if (!this.done) this.goto(this.i + 1, now) }
+  // Cut the explanation short and go straight to the pose.
+  skipIntro(now) { if (this.state === 'setup' && now < this.introUntil) { this.quiet = this.introUntil = now; this.setupBy = now + 20000 } }
   smooth(f) {
     if (!f) return null
     const o = { ...f }
@@ -318,7 +321,7 @@ export class Session {
     const e = this.e || { name: 'Camera check', kind: 'frame' }
     return {
       i: this.i, n: this.steps.length, name: e.name, sk: e.sk, kind: e.kind, target: e.target,
-      count: this.count, held: this.held, state: this.state, blind: this.blind, ok: this.ok, cue: this.cue,
+      count: this.count, held: this.held, state: this.state, introUntil: this.introUntil || 0, how: e.how || '', blind: this.blind, ok: this.ok, cue: this.cue,
       frac: this.done ? 1 : e.kind === 'frame' ? 0 : e.kind === 'reps' ? this.count / e.target : this.held / e.target
     }
   }
