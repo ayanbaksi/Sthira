@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report
+    url: https://github.com/sush0408/Sthira/security/policy
+    about: Please report security problems privately, as described in the security policy.

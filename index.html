@@ -193,6 +193,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #ctl button[hidden]{display:none}
 #ctl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #ctl #pause{background:#f6b21b;color:#20140a}
+#ctl #voice[aria-pressed=false]{background:#a80f4a}
 #card{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px;padding:24px;background:#160d05b3;opacity:0;pointer-events:none}
 #card.show{animation:card 2.6s var(--ease) both}
 #card small{font-size:16px;font-weight:600;color:#f6b21b}
@@ -299,6 +300,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     <span class="f" id="rate-l">Speed</span>
     <div class="seg" id="rate" role="radiogroup" aria-labelledby="rate-l"></div>
     <div class="row" style="margin-top:6px"><button class="ghost" id="v-test">Test voice</button></div>
+    <p class="small" id="v-note" role="status" style="margin:8px 0 0;color:var(--acc);font-weight:600"></p>
+    <p class="small" style="margin:8px 0 0">No sound? Check the Sound button in the session is not on Muted, turn up the media volume and switch off silent mode.</p>
     <span class="f" id="exp-l">Explain each pose before it starts</span>
     <div class="seg" id="explain" role="radiogroup" aria-labelledby="exp-l"></div>
     <span class="f" id="hum-l">Steady Sound</span>
@@ -506,6 +509,12 @@ function score(v) { // natural-sounding voices first, known robotic ones last
   return n
 }
 const ranked = () => enVoices().sort((a, b) => score(b) - score(a))
+const bad = new Set() // voices that stayed silent on this device
+// Automatic: a clearly natural voice stored on the device if there is one, else the device's own default. Network voices can stay silent, so they are used only when picked by hand.
+function autoVoice() {
+  const vs = enVoices().filter(v => !bad.has(v.name))
+  return ranked().find(v => !bad.has(v.name) && v.localService !== false && score(v) >= 60) || vs.find(v => v.default) || vs.find(v => /en[-_]IN/i.test(v.lang)) || vs[0] || null
+}
 function fillVoices() {
   const el = $('v-sel')
   el.innerHTML = '<option value="">Automatic (best on this device)</option>' + (tts ? CLAUDE.map(c => `<option value="claude:${c}">Claude voice, ${c}</option>`).join('') : '') + ranked().map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')
@@ -534,19 +543,34 @@ function setHum(level, duck) {
   if (key === humKey) return
   try { if (level != null) drone ||= new Drone(ac); drone?.set(level, duck); humKey = key } catch {}
 }
-function webSay(text) {
+let sayId = 0
+function webSay(text, plain) {
   try {
-    const v = enVoices().find(v => v.name === vname) || ranked()[0]
+    const id = ++sayId, v = plain ? null : enVoices().find(v => v.name === vname && !bad.has(v.name)) || autoVoice()
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel()
+    let started = false
+    // if this voice gives no sound, mark it and say the line again in the device's default voice
+    const retry = () => { if (started || plain || id !== sayId) return; started = true; if (v) bad.add(v.name); try { speechSynthesis.cancel() } catch {} webSay(text, true); voiceNote('That voice gave no sound here, so I switched to the device default.') }
     // one sentence per utterance: more natural pauses, and long passages no longer get cut off
-    const go = () => { for (const part of text.match(/[^.!?]+[.!?]*/g) || [text]) { const u = new SpeechSynthesisUtterance(part.trim()); if (v) { u.voice = v; u.lang = v.lang } else u.lang = 'en-IN'; u.rate = RATES[rate][0]; speechSynthesis.speak(u) } }
-    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 60) } else go()
+    for (const [n, part] of (text.match(/[^.!?]+[.!?]*/g) || [text]).entries()) {
+      const u = new SpeechSynthesisUtterance(part.trim()); if (v) { u.voice = v; u.lang = v.lang }
+      u.rate = RATES[rate][0]
+      if (!n) { u.onstart = () => { started = true }; u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') retry() }; setTimeout(retry, 3000) }
+      speechSynthesis.speak(u)
+    }
   } catch {}
 }
+function voiceNote(t) { const el = $('v-note'); if (el) el.textContent = t }
 function say(text) {
   if (!voiceOn) return
   const cl = vname.startsWith('claude:') ? vname.slice(7) : null
   if (!tts || (vname && !cl)) return webSay(text)
-  tts.speak(text, { rate: RATES[rate][1], ...(cl ? { voice: cl } : {}) }).catch(e => { if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) { tts = null; fillVoices(); webSay(text) } })
+  const id = ++sayId, t0 = performance.now(), opts = {}
+  if (rate !== 'normal') opts.rate = RATES[rate][1]
+  if (cl) opts.voice = cl
+  const done = Object.keys(opts).length ? tts.speak(text, opts) : tts.speak(text)
+  // a failure to start (not a later interruption) falls back to the device voice, so the coach is never silent
+  done.catch(e => { if (e?.code === 'not_granted') { tts = null; fillVoices() } if (id === sayId && (performance.now() - t0 < 1500 || e?.code === 'not_granted' || e?.code === 'rate_limited')) webSay(text) })
 }
 function hush() { try { tts?.stop() } catch {} try { speechSynthesis.cancel() } catch {} }
 const seg = (id, name, opts, val) => { $(id).innerHTML = opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}>${l}</label>`).join('') }
@@ -555,11 +579,11 @@ seg('explain', 'explain', [['always', 'Every time'], ['first', 'First time'], ['
 seg('hum', 'hum', [['1', 'On'], ['0', 'Off']], hum ? '1' : '0')
 fillVoices()
 $('gear').onclick = () => { fillVoices(); openSheet('sh-set') }
-$('v-sel').onchange = e => { vname = e.target.value; store.set('vname', vname) }
+$('v-sel').onchange = e => { vname = e.target.value; store.set('vname', vname); voiceNote('') }
 $('rate').onchange = e => { rate = e.target.value; store.set('rate', rate) }
 $('explain').onchange = e => { explain = e.target.value; store.set('explain', explain) }
 $('hum').onchange = e => { hum = e.target.value === '1'; store.set('hum', e.target.value) }
-$('v-test').onclick = () => { unlock(); const was = voiceOn; voiceOn = true; say('This is how I will guide you. Breathe in, and slowly out.'); voiceOn = was }
+$('v-test').onclick = () => { unlock(); voiceNote(''); tone(880); const was = voiceOn; voiceOn = true; say('This is how I will guide you. Breathe in, and slowly out.'); voiceOn = was }
 
 // session
 const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d'), vid = $('vid'), C = 339.3
