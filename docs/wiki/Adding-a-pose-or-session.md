@@ -5,9 +5,9 @@
 1. **Describe it** in `POSES` in `coach.js`:
 
 ```js
-boat: {
-  name: 'Boat', sk: 'Navasana', kind: 'hold', def: 15, pos: 'floor', focus: ['Core & strength'],
-  how: 'Sit, lean back a little and lift your feet. Reach your arms forward. Keep your chest lifted.'
+camel: {
+  name: 'Camel', sk: 'Ustrasana', kind: 'hold', def: 15, pos: 'floor', focus: ['Back & belly'],
+  how: 'Kneel with your hips over your knees and your hands on your lower back. Lift your chest and lean back gently.'
 }
 ```
 
@@ -37,7 +37,6 @@ Add an entry to `TEMPLATES` in `coach.js`:
 
 ## Before you open a pull request
 
-- Run every template to the end in voice-only mode.
+- Run `node --test test/*.test.mjs` (Node 22 or newer). It plays every template to the end.
 - Check a phone-sized window in portrait and landscape.
-- Bump `CACHE` in `sw.js`.
 - Say in the pull request how you tested, and on what device.

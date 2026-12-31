@@ -8,7 +8,9 @@ Tracked as [milestones](https://github.com/sush0408/Sthira/milestones) and [issu
 | v0.3 Natural voice and languages | Recorded human-quality audio in place of the device voice; Hindi and Kannada |
 | v0.4 Native apps | Android and iOS apps that share the coaching engine |
 
-Also open, without a date: a true sun salutation flow, more poses, better reference figures, tests and automatic deploys, sharing custom sessions, practice history, and an accessibility pass.
+Also open, without a date: better reference figures.
+
+Recently done: sun salutation flow, six more poses, sharing and backup links, practice history, an accessibility pass, engine tests and automatic deploys.
 
 ## Where help is most useful
 
