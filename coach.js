@@ -1,6 +1,8 @@
 // Pose maths, the routines and the session engine. No DOM in here, so it also runs under node for tests.
 // Landmarks are MediaPipe Pose: 0 nose, 11/12 shoulders, 13/14 elbows, 15/16 wrists, 23/24 hips, 25/26 knees, 27/28 ankles (left is odd).
 
+import { Steadiness } from './steady.js'
+
 const sub = (a, b) => [a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0)]
 const len = v => Math.hypot(v[0], v[1], v[2])
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: ((a.z || 0) + (b.z || 0)) / 2 })
@@ -28,6 +30,9 @@ export function features(lm, w, aspect = 1) {
   const pts = [0, 11, 12, 23, 24, 25, 26, 27, 28].filter(i => v(i) > 0.5).map(i => lm[i])
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y)
   const box = pts.length ? [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] : [0, 0, 0, 0]
+  // shoulders and hips for the steadiness measure, with the metres that one image unit covers
+  const im = mid(lm[11], lm[12]), ih = mid(lm[23], lm[24]), torso = Math.hypot((ih.x - im.x) * aspect, ih.y - im.y)
+  const body = torso > 0.02 ? { pts: [11, 12, 23, 24].map(i => [lm[i].x * aspect, lm[i].y, v(i)]), scale: Math.hypot(t[0], t[1]) / torso } : null
   const hipA = pair(11, 23, 25), kneeA = pair(23, 25, 27), elbowA = pair(11, 13, 15)
   return {
     seen: (v(11) + v(12) + v(23) + v(24)) / 4 > 0.5,
@@ -42,6 +47,7 @@ export function features(lm, w, aspect = 1) {
     wristUp: Math.min(w[11].y - w[15].y, w[12].y - w[16].y), // metres both wrists are above the shoulders
     armDrop: Math.max(Math.abs(w[15].y - w[11].y), Math.abs(w[16].y - w[12].y)),
     stance: len(sub(w[27], w[28])),
+    body,
     // framing: is the whole body inside the picture, and how much of it does it fill
     full: v(0) > 0.5 && Math.max(v(27), v(28)) > 0.5 && box[0] > 0.03 && box[1] < 0.97 && box[2] > 0.03 && box[3] < 0.97,
     spanX: (box[1] - box[0]) * aspect, spanY: box[3] - box[2], size: Math.max(box[1] - box[0], box[3] - box[2])
@@ -74,7 +80,7 @@ const SEE_FLOOR = 'Come onto your mat, side-on to the camera.'
 
 // Every pose the coach knows. kind: 'hold' (seconds) or 'reps' (count). def: default target.
 // pos: 'floor' or 'stand', for phone placement. A pose with `ready` is tracked by the camera; one without is timed.
-// sided poses run twice, once per side.
+// sided poses run twice, once per side. steady: the hold is measured for stillness and plays the Steady Sound.
 export const POSES = {
   catcow: {
     name: 'Cat-cow', sk: 'Marjaryasana-Bitilasana', kind: 'reps', def: 8, pos: 'floor', focus: ['Back & belly'],
@@ -129,7 +135,7 @@ export const POSES = {
     fix: f => f.tilt >= 82 ? 'Lift your chest a little higher.' : 'Keep your legs long and your hips down.'
   },
   plank: {
-    name: 'Plank', sk: 'Phalakasana', kind: 'hold', def: 20, pos: 'floor', focus: ['Core & strength'],
+    name: 'Plank', sk: 'Phalakasana', kind: 'hold', steady: true, def: 20, pos: 'floor', focus: ['Core & strength'],
     how: 'Hands under your shoulders, legs straight back, toes tucked. Keep one straight line from head to heels. Drop to your knees if you need to.',
     ready: floor, setupCue: 'Come onto your hands and knees, side-on to the camera.',
     inPose: f => f.tilt > 60 && f.hip > 150 && f.knee > 145 && f.armDrop > 0.3,
@@ -172,7 +178,7 @@ export const POSES = {
     inPose: f => f.feet && f.hip < 110, fix: () => 'Fold forward from your hips and let your head hang.'
   },
   chair: {
-    name: 'Chair', sk: 'Utkatasana', kind: 'hold', def: 20, pos: 'stand', focus: ['Core & strength', 'Hips & legs'],
+    name: 'Chair', sk: 'Utkatasana', kind: 'hold', steady: true, def: 20, pos: 'stand', focus: ['Core & strength', 'Hips & legs'],
     how: 'Feet hip-width apart. Bend your knees and sit back as if into a chair. Keep your chest lifted and your weight in your heels.',
     ready: f => f.tilt < 50 && f.feet, setupCue: SEE_STAND,
     inPose: f => f.tilt < 55 && f.feet && f.knee > 95 && f.knee < 150,
@@ -188,7 +194,7 @@ export const POSES = {
     nudge: 'Bend your knees and sit back, then stand up.'
   },
   warrior2: {
-    name: 'Warrior two', sk: 'Virabhadrasana II', kind: 'hold', def: 20, pos: 'stand', focus: ['Hips & legs', 'Balance', 'Full body'], sided: true,
+    name: 'Warrior two', sk: 'Virabhadrasana II', kind: 'hold', steady: true, def: 20, pos: 'stand', focus: ['Hips & legs', 'Balance', 'Full body'], sided: true,
     how: 'Step your feet wide apart. Turn one foot out and bend that knee. Stretch your arms out level with your shoulders and look over your front hand.',
     how2: 'Straighten up, turn the other foot out and bend that knee.',
     ready: f => f.tilt < 35 && f.feet, setupCue: SEE_STAND,
@@ -201,7 +207,7 @@ export const POSES = {
     }
   },
   tree: {
-    name: 'Tree', sk: 'Vrikshasana', kind: 'hold', def: 20, pos: 'stand', focus: ['Balance'], sided: true,
+    name: 'Tree', sk: 'Vrikshasana', kind: 'hold', steady: true, def: 20, pos: 'stand', focus: ['Balance'], sided: true,
     how: 'Stand tall and shift your weight onto one leg. Place the other foot on your calf or inner thigh, not on the knee. Bring your palms together or reach up.',
     how2: 'Lower your foot and switch to the other leg.',
     ready: stand, setupCue: SEE_STAND,
@@ -293,10 +299,12 @@ export function buildRoutine(def, scale = 1) {
 const PRAISE = ['Well done.', 'Nicely done.', 'Good work.']
 
 // Runs one routine. tick(now, f) is called with a clock in ms and the latest features (or null).
+// steadySound: explain the drone aloud the first time a pose uses it.
 // blind: no camera, so every step is paced by the clock. explain: 'first' (each pose once), 'always' or 'never'.
 export class Session {
-  constructor(routine, { say, blind = false, explain = 'first' }) {
-    this.steps = routine.steps; this.frame = routine.frame; this.setup = routine.setup; this.say = say; this.blindAll = blind; this.explain = explain
+  constructor(routine, { say, blind = false, explain = 'first', steadySound = false }) {
+    this.steps = routine.steps; this.frame = routine.frame; this.setup = routine.setup; this.say = say; this.blindAll = blind; this.explain = explain; this.steadySound = steadySound
+    this.steady = new Steadiness(); this.stillest = null // { secs, name } of the longest still stretch
     this.mem = {}; this.sm = {}; this.told = {}; this.quiet = 0; this.done = false; this.i = -1; this.ok = false
   }
   speak(text, now) { this.cue = text; this.say(text); this.quiet = now + 600 + text.split(/\s+/).length * 400 }
@@ -332,10 +340,11 @@ export class Session {
     }
     const e = this.e = this.steps[i], prev = this.steps[i - 1]
     Object.assign(this, {
-      i, state: 'setup', blind: this.blindAll || !e.ready, count: 0, held: 0, osc: new Osc(e.minRange || 1),
+      i, state: 'setup', level: null, blind: this.blindAll || !e.ready, count: 0, held: 0, osc: new Osc(e.minRange || 1),
       peak: -Infinity, upAt: 0, cueAt: 0, seenSince: 0, lostSince: 0, badSince: 0, lastOk: 0, moveAt: 0,
       said: {}, last: now, phase: -1, ok: false
     })
+    this.steady = new Steadiness()
     if (prev && prev.pos !== e.pos && !this.blindAll) {
       lead += e.pos === 'stand' ? 'Now stand up. Prop the phone upright at waist height if you can. ' : 'Now come down to the mat. Put the phone low and sideways if you can. '
     }
@@ -363,7 +372,11 @@ export class Session {
   goBlind(now, why) { this.blind = true; this.ok = false; this.speak(why, now); this.paceStart = this.quiet - this.count * (this.e.pace || 0); this.phase = this.count * 2 - 1 }
   begin(now) {
     this.state = 'active'; this.moveAt = now; this.lastOk = 0; this.badSince = 0
-    if (!this.blind) this.speak(this.e.kind === 'reps' ? 'I can see you. Begin.' : 'I can see you. Move into the pose.', now)
+    if (!this.blind) {
+      const hum = this.steadySound && this.e.steady && !this.told.hum
+      if (hum) this.told.hum = 1
+      this.speak(this.e.kind === 'reps' ? 'I can see you. Begin.' : 'I can see you. Move into the pose.' + (hum ? ' Listen for the hum. It comes into tune as you become still.' : ''), now)
+    }
     this.paceStart = this.quiet; this.phase = -1
   }
   finish(now, lead = '') {
@@ -372,6 +385,7 @@ export class Session {
   }
   tick(now, raw) {
     if (this.done || !this.state) return
+    this.level = null // set again below while a steady pose is being held
     const dt = Math.max(0, Math.min(now - this.last, 500)); this.last = now
     const f = this.smooth(raw), e = this.e, seen = !!(f && f.seen)
     if (this.state === 'frame') return this.checkFrame(now, f)
@@ -431,6 +445,10 @@ export class Session {
       if (ok) { this.lastOk = now; this.badSince = 0 } else this.badSince ||= now
       run = ok || (this.lastOk && now - this.lastOk < 700)
       this.ok = run
+      if (e.steady) {
+        this.level = this.steady.push(now, run ? f.body : null)
+        if (this.steady.best > (this.stillest?.secs || 0)) this.stillest = { secs: this.steady.best, name: POSES[e.id].name }
+      }
       if (ok && !this.said.good && now > this.quiet) { this.said.good = 1; this.speak('Good. Hold it there and breathe.', now) }
       if (!ok && now - this.badSince > 30000) return this.goBlind(now, 'I will time this one for you. Do what feels comfortable.')
       if (!run && now > this.quiet + 1200 && now - this.cueAt > 7000) { this.cueAt = now; this.speak(e.fix(f), now) }
@@ -447,7 +465,7 @@ export class Session {
     const e = this.e || { name: 'Camera check', kind: 'frame' }
     return {
       i: this.i, n: this.steps.length, name: e.name, sk: e.sk, kind: e.kind, target: e.target,
-      count: this.count, held: this.held, state: this.state, introUntil: this.introUntil || 0, how: e.how || '', fig: e.id, flip: !!e.flip, blind: this.blind, ok: this.ok, cue: this.cue,
+      count: this.count, held: this.held, state: this.state, introUntil: this.introUntil || 0, how: e.how || '', fig: e.id, flip: !!e.flip, blind: this.blind, ok: this.ok, level: this.level, cue: this.cue,
       frac: this.done ? 1 : e.kind === 'frame' ? 0 : e.kind === 'reps' ? this.count / e.target : this.held / e.target
     }
   }
