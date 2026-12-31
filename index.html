@@ -303,6 +303,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     <div class="row" style="margin-top:6px"><button class="ghost" id="v-test">Test voice</button></div>
     <p class="small" id="v-note" role="status" style="margin:8px 0 0;color:var(--acc);font-weight:600"></p>
     <p class="small" style="margin:8px 0 0">No sound? Check the Sound button in the session is not on Muted, turn up the media volume and switch off silent mode.</p>
+    <span class="f">My sessions</span>
+    <div class="row" style="margin-top:0"><button class="ghost" id="b-out">Back up my sessions</button></div>
+    <div id="b-link" hidden><label class="f" for="b-url">Backup link</label><input type="text" id="b-url" readonly><p class="small" id="b-copied" role="status" style="margin:8px 0 0"></p></div>
+    <p class="small" style="margin:8px 0 0">Sessions you build are saved on this device only. Keep the backup link somewhere safe, and open it on any device to restore them.</p>
     <span class="f" id="exp-l">Explain each pose before it starts</span>
     <div class="seg" id="explain" role="radiogroup" aria-labelledby="exp-l"></div>
     <span class="f" id="hum-l">Steady Sound</span>
@@ -414,7 +418,8 @@ function showDetail() {
     <div class="seg" role="radiogroup" aria-label="Length">${SCALES.map(([v, l]) => `<label><input type="radio" name="len" value="${v}"${v === scale ? ' checked' : ''}>${l}</label>`).join('')}</div>
     <p class="small">${PLACE[routine.place]}</p>
     <ol class="steps">${routine.steps.map((p, i) => `<li style="--i:${i}"><span class="thumb">${figureSVG(p.id, p.flip)}</span><span class="grow">${esc(p.name)}<i>${p.sk} · ${p.ready ? 'camera tracked' : 'timed'}</i></span><span class="amt">${p.target} ${p.kind === 'reps' ? 'times' : 'sec'}</span></li>`).join('')}</ol>
-    <div class="row"><button class="ghost" id="d-edit">Customise</button>${isMine(cur) ? '<button class="ghost" id="d-del">Delete</button>' : ''}</div>`
+    <div class="row"><button class="ghost" id="d-edit">Customise</button><button class="ghost" id="d-share">Share</button>${isMine(cur) ? '<button class="ghost" id="d-del">Delete</button>' : ''}</div>
+    <div id="d-link" hidden><label class="f" for="d-url">Link to this session</label><input type="text" id="d-url" readonly><p class="small" id="d-copied" role="status" style="margin:8px 0 0"></p></div>`
   $('msg').textContent = ''; $('go-cam').disabled = $('go-voice').disabled = !routine.steps.length
 }
 function pick(id) {
@@ -427,6 +432,7 @@ $('chips').addEventListener('click', e => { const c = e.target.closest('.chip');
 $('d-body').addEventListener('change', e => { if (e.target.name === 'len') { scale = +e.target.value; const y = $('d-body').scrollTop; showDetail(); $('d-body').scrollTop = y } })
 $('d-body').addEventListener('click', e => {
   if (e.target.id === 'd-edit') openBuilder(cur)
+  if (e.target.id === 'd-share') shareLink('s', { n: cur.name, i: cur.items, ...(cur.flow ? { f: 1 } : {}) }, 'd-link', 'd-url', 'd-copied')
   if (e.target.id === 'd-del') {
     if (e.target.dataset.sure) { customs = customs.filter(c => c.id !== cur.id); store.set('custom', JSON.stringify(customs)); closeSheets(); showLib() }
     else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to delete' }
@@ -484,7 +490,45 @@ $('b-save').onclick = () => {
   customs = [...customs.filter(c => c.id !== def.id), def]; store.set('custom', JSON.stringify(customs)); store.set('draft', 'null'); draft = null
   filter = 'All'; showLib(); closeSheets(); cur = def; scale = 1; showDetail(); openSheet('sh-detail')
 }
-showLib(); showStat()
+// sharing: a session travels as a link, with no account or server. Opening the link adds it to My sessions.
+const pack = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const unpack = t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))))
+async function shareLink(kind, data, boxId, inputId, noteId) {
+  const url = location.origin + location.pathname + '#' + kind + '=' + pack(data)
+  $(boxId).hidden = false; $(inputId).value = url; $(inputId).select()
+  let ok = false
+  try { await navigator.clipboard.writeText(url); ok = true } catch {}
+  $(noteId).textContent = ok ? 'Link copied. Anyone who opens it gets this in My sessions.' : 'Copy the link above and send it. Anyone who opens it gets this in My sessions.'
+}
+// Only known poses and sane numbers are accepted from a link.
+function cleanDef(o) {
+  if (!o || !Array.isArray(o.i)) return null
+  const items = o.i.slice(0, 60).filter(it => Array.isArray(it) && POSES[it[0]]).map(([id, t, side, cue]) => {
+    const p = POSES[id], n = Math.min(p.kind === 'reps' ? 30 : 300, Math.max(3, Math.round(+t) || p.def)), out = [id, n]
+    if (side === 'a' || side === 'b' || (o.f && typeof cue === 'string')) out[2] = side === 'a' || side === 'b' ? side : undefined
+    if (o.f && typeof cue === 'string') out[3] = cue.slice(0, 120)
+    return out
+  })
+  return items.length ? { name: String(o.n || 'Shared session').slice(0, 40), items, ...(o.f ? { flow: true } : {}) } : null
+}
+function addCustom(def) {
+  const same = customs.find(c => c.name === def.name && JSON.stringify(c.items) === JSON.stringify(def.items))
+  if (same) return same
+  const made = { id: 'c-' + Date.now() + '-' + customs.length, ...def }
+  customs = [...customs, made]; store.set('custom', JSON.stringify(customs)); return made
+}
+function openFromLink() {
+  const m = /^#([sb])=(.+)$/.exec(location.hash); if (!m) return
+  try {
+    const data = unpack(m[2]), defs = (m[1] === 'b' ? data.all || [] : [data]).map(cleanDef).filter(Boolean).slice(0, 40)
+    const made = defs.map(addCustom)
+    try { history.replaceState(null, '', location.pathname + location.search) } catch {}
+    if (made.length) { filter = 'All'; showLib(); if (m[1] === 's') pick(made[0].id); else $('mine').scrollIntoView() }
+  } catch {}
+}
+$('b-out').onclick = () => { if (customs.length) shareLink('b', { all: customs.map(c => ({ n: c.name, i: c.items, ...(c.flow ? { f: 1 } : {}) })) }, 'b-link', 'b-url', 'b-copied'); else { $('b-link').hidden = false; $('b-url').hidden = true; $('b-copied').textContent = 'You have no saved sessions yet.' } }
+showLib(); showStat(); openFromLink()
+addEventListener('hashchange', openFromLink)
 
 // install as an app
 const top = (() => { try { return window.top === window } catch { return false } })()
