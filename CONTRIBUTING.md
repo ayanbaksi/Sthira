@@ -15,6 +15,8 @@ Open http://localhost:8000. The camera needs `localhost` or `https`.
 ## Where things are
 
 - `coach.js`: the pose rules (`POSES`), the session library (`TEMPLATES`) and the session engine. It has no browser code, so you can test it under Node.
+- `steady.js`: the Steady Sound: how still the body is, and the drone that follows it. Add `steady: true` to a hold pose in `POSES` to use it.
+- `test/`: tests with simulated bodies. Run them with `node --test test/*.test.mjs` (Node 22 or newer).
 - `figures.js`: the stick figure for each pose, keyed by the same id as in `POSES`.
 - `index.html`: the page, camera, drawing, voice and all UI.
 - `sw.js`: the offline cache. Bump the `CACHE` name when you change any file, or installed apps keep the old version.
