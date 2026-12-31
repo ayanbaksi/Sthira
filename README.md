@@ -45,6 +45,12 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
+To run the tests for the poses and the session engine (Node 20 or newer, nothing to install):
+
+```
+npm test
+```
+
 ## How it works
 
 - `index.html`: the page, camera, skeleton drawing and voice (the browser's speech synthesis).

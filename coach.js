@@ -270,7 +270,7 @@ export function buildRoutine(def, scale = 1) {
     const raw = (t ?? p.def) * scale
     const target = p.kind === 'reps' ? Math.max(3, Math.round(raw)) : Math.max(10, Math.round(raw / 5) * 5)
     for (const second of p.sided ? (side === 'a' ? [false] : side === 'b' ? [true] : [false, true]) : [false]) {
-      const s = { ...p, id, target, second, flip: second, name: p.name + (second ? ', other side' : '') }
+      const s = { ...p, id, target, second, flip: second, name: p.name + (second ? ', other side' : ''), how: second && p.how2 ? p.how2 : p.how }
       if (p.sided && p.inPose) {
         s.inPose = (f, m) => { if (!p.inPose(f)) return false; const sd = p.sideOf(f); if (!second) { m[id] = sd; return true } return !m[id] || sd !== m[id] }
         s.fix = f => second && p.inPose(f) ? p.swap : p.fix(f)
@@ -342,7 +342,7 @@ export class Session {
     // Explain a pose in full the first time; after that, or for its other side, just name it.
     const full = this.explain === 'always' || (this.explain === 'first' && !this.told[e.id])
     this.told[e.id] = 1
-    const body = full ? e.name + '. ' + e.how : e.second && e.how2 ? 'the other side. ' + e.how2 : e.name + '.'
+    const body = full ? e.name + '. ' + e.how : e.second && e.how2 ? 'the other side. ' + e.how : e.name + '.'
     this.speak(lead + (i ? 'Next, ' : 'First, ') + body, now)
     this.introUntil = full ? this.quiet : 0 // while the pose is being explained
     this.setupBy = this.quiet + 20000
@@ -396,7 +396,8 @@ export class Session {
       else if (now - this.lostSince > 4000 && now > this.quiet && now - this.cueAt > 10000) { this.cueAt = now; this.speak('I have lost sight of you. Move back into view.', now) }
       return
     }
-    this.lostSince = 0
+    // time spent out of view is not time spent out of the pose
+    if (this.lostSince) { this.moveAt += now - this.lostSince; if (this.badSince) this.badSince += now - this.lostSince; this.lostSince = 0 }
     if (e.kind === 'reps') {
       if (this.blind) {
         if (now < this.paceStart) return

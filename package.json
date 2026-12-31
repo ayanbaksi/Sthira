@@ -1,0 +1,8 @@
+{
+  "name": "sthira",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -437,7 +437,10 @@ function openBuilder(from) {
       return side ? [id, n, side] : [id, n]
     })
   }
-  else draft = getJSON('draft', null) || { id: null, name: 'My session', items: [] }
+  else { // pick up an unfinished new session, but never an abandoned edit of a saved one: saving would overwrite it
+    const d = getJSON('draft', null)
+    draft = d && !d.id ? d : { id: null, name: 'My session', items: [] }
+  }
   $('b-name').value = draft.name; $('b-pick').hidden = true; showBuilder(); closeSheets(); openSheet('sh-build')
 }
 function showBuilder() {
