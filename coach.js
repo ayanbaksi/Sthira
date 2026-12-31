@@ -261,6 +261,19 @@ export const POSES = {
 export const FOCUS = ['Full body', 'Back & belly', 'Core & strength', 'Hips & legs', 'Balance', 'Shoulders & neck', 'Calm']
 
 // The session library. items: [pose, target, side]. side 'a' or 'b' places one side of a sided pose on its own; without it both sides run back to back.
+// One round of Surya Namaskar as flow cues: [pose, seconds, side, spoken cue].
+const SUN = [
+  ['breath', 4, , 'Stand tall, palms together. Breathe out.'],
+  ['reach', 4, , 'Breathe in, reach up.'],
+  ['fold', 4, , 'Breathe out, fold forward.'],
+  ['lunge', 4, 'a', 'Breathe in, step one foot back, knee down, chest up.'],
+  ['plank', 4, , 'Step back to plank and hold.'],
+  ['cobra', 4, , 'Lower down. Breathe in, lift your chest into cobra.'],
+  ['downdog', 6, , 'Breathe out, hips up and back, downward dog.'],
+  ['lunge', 4, 'b', 'Breathe in, step the other foot forward, back knee down.'],
+  ['fold', 4, , 'Breathe out, step in and fold.'],
+  ['reach', 4, , 'Breathe in, rise and reach up.']
+]
 export const TEMPLATES = [
   { id: 'floor', name: 'Gentle floor starter', focus: 'Back & belly', level: 'Beginner', cover: 'kneeschest',
     desc: 'The easiest place to begin. Slow moves on your back and knees to loosen the spine and belly.',
@@ -295,6 +308,9 @@ export const TEMPLATES = [
   { id: 'sun', name: 'Sun salutation, slow', focus: 'Full body', level: 'Some practice', cover: 'cobra',
     desc: 'One slow round of Surya Namaskar, held pose by pose so you can learn each shape.',
     items: [['reach', 10], ['fold', 10], ['lunge', 10, 'a'], ['plank', 10], ['cobra', 10], ['downdog', 15], ['lunge', 10, 'b'], ['fold', 10], ['reach', 10], ['breath', 20]] },
+  { id: 'sunflow', name: 'Sun salutation flow', focus: 'Full body', level: 'Some practice', cover: 'reach', flow: true,
+    desc: 'Two rounds of Surya Namaskar, moving with the breath from one position to the next. Learn the shapes in the slow version first.',
+    items: [...SUN, ...SUN, ['breath', 15, , 'Stand tall, hands to your chest. Breathe.']] },
   { id: 'winddown', name: 'Evening wind-down', focus: 'Calm', level: 'Beginner', cover: 'child',
     desc: 'Slow floor poses and long breaths to settle before bed.',
     items: [['catcow', 6], ['child', 40], ['seatedfold', 30], ['butterfly', 40], ['kneeschest', 30], ['twist', 30], ['rest', 120]] }
@@ -304,12 +320,12 @@ const INTRO_SECS = 14
 // Turns a template or a saved custom session into a runnable routine. scale stretches or shortens every target.
 export function buildRoutine(def, scale = 1) {
   const steps = [], seen = {}
-  for (const [id, t, side] of def.items) {
+  for (const [id, t, side, cue] of def.items) {
     const p = POSES[id]; if (!p) continue
     const raw = (t ?? p.def) * scale
-    const target = p.kind === 'reps' ? Math.max(3, Math.round(raw)) : Math.max(10, Math.round(raw / 5) * 5)
+    const target = p.kind === 'reps' || def.flow ? Math.max(3, Math.round(raw)) : Math.max(10, Math.round(raw / 5) * 5)
     for (const second of p.sided ? (side === 'a' ? [false] : side === 'b' ? [true] : [false, true]) : [false]) {
-      const s = { ...p, id, target, second, flip: second, name: p.name + (second ? ', other side' : '') }
+      const s = { ...p, id, target, second, flip: second, name: p.name + (second ? ', other side' : ''), flow: !!def.flow, cue }
       if (p.sided && p.inPose) {
         s.inPose = (f, m) => { if (!p.inPose(f)) return false; const sd = p.sideOf(f); if (!second) { m[id] = sd; return true } return !m[id] || sd !== m[id] }
         s.fix = f => second && p.inPose(f) ? p.swap : p.fix(f)
@@ -318,10 +334,10 @@ export function buildRoutine(def, scale = 1) {
     }
   }
   let secs = 0
-  for (const s of steps) { secs += (s.kind === 'reps' ? s.target * (s.pace || 6000) / 1000 : s.target) + (seen[s.id] ? 5 : INTRO_SECS); seen[s.id] = 1 }
+  for (const s of steps) { secs += (s.kind === 'reps' ? s.target * (s.pace || 6000) / 1000 : s.target) + (s.flow ? 4 : seen[s.id] ? 5 : INTRO_SECS); seen[s.id] = 1 }
   const lying = steps[0]?.pos === 'floor'
   return {
-    id: def.id, name: def.name, steps, mins: Math.max(1, Math.round(secs / 60)),
+    id: def.id, name: def.name, flow: !!def.flow, steps, mins: Math.max(1, Math.round(secs / 60)),
     place: steps.every(s => s.pos === 'floor') ? 'floor' : steps.every(s => s.pos === 'stand') ? 'stand' : 'mixed',
     frame: lying ? 'lying' : 'standing',
     setup: lying ? 'Lay your mat with its long side facing the phone. Put the phone low, two to three metres away, turned sideways. Then get onto the mat.'
@@ -378,12 +394,16 @@ export class Session {
       said: {}, last: now, phase: -1, ok: false
     })
     this.steady = new Steadiness()
-    if (prev && prev.pos !== e.pos && !this.blindAll) {
+    if (prev && prev.pos !== e.pos && !this.blindAll && !e.flow) {
       lead += e.pos === 'stand' ? 'Now stand up. Prop the phone upright at waist height if you can. ' : 'Now come down to the mat. Put the phone low and sideways if you can. '
     }
     // Explain a pose in full the first time; after that, or for its other side, just name it.
     const full = this.explain === 'always' || (this.explain === 'first' && !this.told[e.id])
     this.told[e.id] = 1
+    if (e.flow) { // a flow moves on one short cue per position, with no explanation and no pause
+      this.speak(lead + (i ? '' : 'This is a flow. Follow my cues and move with your breath. ') + (e.cue || e.name + '.'), now)
+      this.introUntil = 0; this.setupBy = this.quiet + 2500; return
+    }
     const body = full ? e.name + '. ' + e.how : e.second && e.how2 ? 'the other side. ' + e.how2 : e.name + '.'
     this.speak(lead + (i ? 'Next, ' : 'First, ') + body, now)
     this.introUntil = full ? this.quiet : 0 // while the pose is being explained
@@ -402,10 +422,10 @@ export class Session {
     }
     return o
   }
-  goBlind(now, why) { this.blind = true; this.ok = false; this.speak(why, now); this.paceStart = this.quiet - this.count * (this.e.pace || 0); this.phase = this.count * 2 - 1 }
+  goBlind(now, why) { this.blind = true; this.ok = false; if (this.e.flow) this.quiet = Math.max(this.quiet, now); else this.speak(why, now); this.paceStart = this.quiet - this.count * (this.e.pace || 0); this.phase = this.count * 2 - 1 }
   begin(now) {
     this.state = 'active'; this.moveAt = now; this.lastOk = 0; this.badSince = 0
-    if (!this.blind) {
+    if (!this.blind && !this.e.flow) {
       const hum = this.steadySound && this.e.steady && !this.told.hum
       if (hum) this.told.hum = 1
       this.speak(this.e.kind === 'reps' ? 'I can see you. Begin.' : 'I can see you. Move into the pose.' + (hum ? ' Listen for the hum. It comes into tune as you become still.' : ''), now)
@@ -414,6 +434,7 @@ export class Session {
   }
   finish(now, lead = '') {
     this.state = 'rest'; this.ok = false
+    if (this.e.flow) { this.nextAt = now + 200; return }
     this.speak(lead + PRAISE[this.i % PRAISE.length], now); this.nextAt = this.quiet + 1000
   }
   tick(now, raw) {
@@ -482,9 +503,9 @@ export class Session {
         this.level = this.steady.push(now, run ? f.body : null)
         if (this.steady.best > (this.stillest?.secs || 0)) this.stillest = { secs: this.steady.best, name: POSES[e.id].name }
       }
-      if (ok && !this.said.good && now > this.quiet) { this.said.good = 1; this.speak('Good. Hold it there and breathe.', now) }
-      if (!ok && now - this.badSince > 30000) return this.goBlind(now, 'I will time this one for you. Do what feels comfortable.')
-      if (!run && now > this.quiet + 1200 && now - this.cueAt > 7000) { this.cueAt = now; this.speak(e.fix(f), now) }
+      if (ok && !this.said.good && now > this.quiet && !e.flow) { this.said.good = 1; this.speak('Good. Hold it there and breathe.', now) }
+      if (!ok && now - this.badSince > (e.flow ? 8000 : 30000)) return this.goBlind(now, 'I will time this one for you. Do what feels comfortable.')
+      if (!run && !e.flow && now > this.quiet + 1200 && now - this.cueAt > 7000) { this.cueAt = now; this.speak(e.fix(f), now) }
     } else if (now < this.quiet && !this.held) return
     if (!run) return
     const before = this.held; this.held += dt / 1000
@@ -498,7 +519,7 @@ export class Session {
     const e = this.e || { name: 'Camera check', kind: 'frame' }
     return {
       i: this.i, n: this.steps.length, name: e.name, sk: e.sk, kind: e.kind, target: e.target,
-      count: this.count, held: this.held, state: this.state, introUntil: this.introUntil || 0, how: e.how || '', fig: e.id, flip: !!e.flip, blind: this.blind, ok: this.ok, level: this.level, cue: this.cue,
+      count: this.count, held: this.held, state: this.state, introUntil: this.introUntil || 0, how: e.how || '', fig: e.id, flip: !!e.flip, flow: !!e.flow, blind: this.blind, ok: this.ok, level: this.level, cue: this.cue,
       frac: this.done ? 1 : e.kind === 'frame' ? 0 : e.kind === 'reps' ? this.count / e.target : this.held / e.target
     }
   }

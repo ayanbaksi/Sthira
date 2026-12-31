@@ -684,7 +684,7 @@ function paint() {
   if (P.kind !== kind) { P.kind = kind; stage.dataset.kind = kind }
   if (P.i !== v.i || P.kindCard !== kind) { // new step: title card and progress segments
     P.i = v.i; P.kindCard = kind
-    if (!sess.done && (kind === 'frame' || !v.introUntil)) {
+    if (!sess.done && (kind === 'frame' || (!v.introUntil && !v.flow))) {
       $('card-n').textContent = kind === 'frame' ? 'Camera check' : `Step ${v.i + 1} of ${v.n}`
       $('card-t').textContent = kind === 'frame' ? 'Fit your whole body in the frame' : v.name
       $('card-s').textContent = kind === 'frame' ? '' : v.sk

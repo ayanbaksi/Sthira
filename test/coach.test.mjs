@@ -82,3 +82,15 @@ test('poses are explained once by default, and the explanation can be skipped', 
   let now = 1100; while (!s.done && now < 600000) { now += 50; s.tick(now, null) }
   assert.equal(said.filter(x => x.includes(POSES.plank.how)).length, 1, 'plank explained more than once')
 })
+
+test('a flow moves from cue to cue without explanations or praise', () => {
+  const r = buildRoutine(TEMPLATES.find(t => t.id === 'sunflow'))
+  assert.ok(r.flow && r.steps.length === 21)
+  const { s, said, mins } = play(r)
+  assert.ok(s.done && mins < 6, `took ${mins.toFixed(1)} min`)
+  assert.ok(!said.some(x => /Well done\.$|Nicely done|Good work|Next,|I will time/.test(x) && !/That is your session/.test(x)), 'flow was interrupted')
+  assert.equal(said.filter(x => x.includes('Breathe in, reach up.')).length, 2)
+  // with a camera and nobody moving, each position is given a few seconds and then the flow carries on
+  const still = play(r, { body: () => seen({ tilt: 5, hip: 175, knee: 175, kneeL: 175, kneeR: 175 }) })
+  assert.ok(still.s.done && still.mins < 9, `took ${still.mins.toFixed(1)} min`)
+})
