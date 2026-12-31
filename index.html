@@ -51,7 +51,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sun i:nth-child(2){inset:34px;animation-delay:-2.3s;opacity:.8}.sun i:nth-child(3){inset:68px;animation-delay:-4.6s;background:var(--card)}
 .hero>*:not(.sun){position:relative}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#gear{width:48px;height:48px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;transition:transform .3s var(--ease)}
+#lang{margin-left:auto;min-height:48px;padding:0 16px;border-radius:999px;border:0;background:var(--btn);color:var(--btn-ink);font-size:16px}
+#gear{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;transition:transform .3s var(--ease)}
 #gear:active{transform:rotate(40deg) scale(.94)}
 #gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #stat{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;padding:0 16px;font-size:15px;font-weight:600}
@@ -61,6 +62,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;margin-bottom:14px}
 .plain li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,5vw)) 14px;padding:2px max(16px,5vw)}
+#chips{position:relative;z-index:1}
 .scroll::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-size:15px;white-space:nowrap;transition:background .25s,color .25s,transform .2s var(--ease)}
 .chip:active{transform:scale(.94)}
@@ -242,7 +244,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 <main><div class="wrap">
   <div class="hero">
     <div class="sun"><i></i><i></i><i></i></div>
-    <div class="hrow"><h1>Sthira</h1><button id="gear" aria-label="Voice and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+    <div class="hrow"><h1>Sthira</h1><button id="lang" lang="hi">हिन्दी</button><button id="gear" aria-label="Voice and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
     <p>Your steady yoga coach. Pick a session, prop up your phone and follow the voice.</p>
     <button id="stat" hidden aria-label="Practice history"></button>
   </div>
@@ -305,6 +307,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   <button class="x" data-close aria-label="Close">×</button>
   <div class="body">
     <h2>Voice and settings</h2>
+    <span class="f" id="lang-l">Language</span>
+    <div class="seg" id="lang-seg" role="radiogroup" aria-labelledby="lang-l"></div>
     <label class="f" for="v-sel">Voice</label>
     <select id="v-sel"></select>
     <p class="small" style="margin:8px 0 0">Voices come from your device, so quality varies. Try a few and pick the most natural one. On iPhone, download an Enhanced or Premium voice in Settings, Accessibility, Spoken Content.</p>
@@ -370,9 +374,25 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 import { POSES, TEMPLATES, FOCUS, buildRoutine, Session, features } from './coach.js'
 import { Drone } from './steady.js'
 import { FIGS, figureAt, figureSVG } from './figures.js'
+import { hi } from './hi.js'
 {
 const $ = id => document.getElementById(id)
 const store = { get: k => { try { return localStorage.getItem('yc.' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('yc.' + k, v) } catch {} } }
+// language: the page is written in English, and every text that appears is translated as it is added
+const LANG = store.get('lang') || (/^hi/i.test(navigator.language || '') ? 'hi' : 'en'), LOC = LANG === 'hi' ? 'hi-IN' : undefined
+const tr = LANG === 'hi' ? t => hi(t) : t => t
+document.documentElement.lang = LANG
+if (LANG === 'hi') {
+  const fix = n => {
+    if (n.nodeType === 3) { if (!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName)) { const t = tr(n.data); if (t !== n.data) n.data = t } return }
+    if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.nodeName)) return
+    const a = n.getAttribute('aria-label'); if (a) { const t = tr(a); if (t !== a) n.setAttribute('aria-label', t) }
+    n.childNodes.forEach(fix)
+  }
+  fix(document.body)
+  new MutationObserver(ms => { for (const m of ms) m.type === 'characterData' ? fix(m.target) : m.addedNodes.forEach(fix) }).observe(document.body, { childList: true, characterData: true, subtree: true })
+}
+const setLang = l => { if (l !== LANG) { store.set('lang', l); location.reload() } }
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const getJSON = (k, d) => { try { return JSON.parse(store.get(k)) ?? d } catch { return d } }
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -400,11 +420,11 @@ function showHistory() {
   const top = Object.keys(count).filter(id => POSES[id]).sort((a, b) => count[b] - count[a]).slice(0, 5)
   $('h-body').innerHTML = `<h2>Practice history</h2>
     <div class="nums"><div><strong>${total}</strong><span>min this week</span></div><div><strong>${n}</strong><span>sessions</span></div><div><strong>${streak()}</strong><span>day streak</span></div></div>
-    <div class="week" role="img" aria-label="Minutes per day over the last 7 days: ${week.map(w => w.d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + w.m).join(', ')}">${week.map(w => `<i style="height:${Math.round(w.m / max * 100)}%"></i>`).join('')}</div>
-    <div class="wk">${week.map(w => `<span>${esc(w.d.toLocaleDateString(undefined, { weekday: 'short' }))}<br><b>${w.m || ''}</b></span>`).join('')}</div>
+    <div class="week" role="img" aria-label="Minutes per day over the last 7 days: ${week.map(w => w.d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + w.m).join(', ')}">${week.map(w => `<i style="height:${Math.round(w.m / max * 100)}%"></i>`).join('')}</div>
+    <div class="wk">${week.map(w => `<span>${esc(w.d.toLocaleDateString(LOC, { weekday: 'short' }))}<br><b>${w.m || ''}</b></span>`).join('')}</div>
     ${top.length ? `<h2>Most practised</h2><ol class="plain">${top.map(id => `<li><span>${POSES[id].name}</span><b>${count[id]} time${count[id] === 1 ? '' : 's'}</b></li>`).join('')}</ol>` : ''}
     <h2 style="margin-top:14px">Recent sessions</h2>
-    ${log.length ? `<ol class="plain">${log.slice(-20).reverse().map(e => `<li><span>${esc(e.n || 'Session')}</span><span>${esc(new Date(e.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))} · ${e.m || 1} min</span></li>`).join('')}</ol>` : '<p class="small">Sessions you finish from now on are listed here.</p>'}
+    ${log.length ? `<ol class="plain">${log.slice(-20).reverse().map(e => `<li><span>${esc(e.n || 'Session')}</span><span>${esc(new Date(e.t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }))} · ${e.m || 1} min</span></li>`).join('')}</ol>` : '<p class="small">Sessions you finish from now on are listed here.</p>'}
     <p class="small" style="margin-top:12px">Your history stays on this device.</p>`
   $('h-body').scrollTop = 0; openSheet('sh-hist')
 }
@@ -588,7 +608,7 @@ if (top && ios && !navigator.standalone) { $('install').hidden = false; $('insta
 // sound: the most natural voice the device offers (or Claude's voice where the page is given it), plus short tones you can hear from the mat
 const CLAUDE = ['buttery', 'airy', 'glassy', 'rounded'], RATES = { slow: [0.82, 0.85], normal: [0.95, 1], fast: [1.08, 1.15] }
 let tts = null, ac = null, drone = null, hum = store.get('hum') !== '0', vname = store.get('vname') || '', rate = RATES[store.get('rate')] ? store.get('rate') : 'normal', explain = ['always', 'first', 'never'].includes(store.get('explain')) ? store.get('explain') : 'first'
-const enVoices = () => { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) } catch { return [] } }
+const enVoices = () => { try { return speechSynthesis.getVoices().filter(v => (LANG === 'hi' ? /^hi/i : /^en/i).test(v.lang)) } catch { return [] } }
 function score(v) { // natural-sounding voices first, known robotic ones last
   let n = /en[-_]IN/i.test(v.lang) ? 30 : /en[-_]GB/i.test(v.lang) ? 20 : 15
   if (/natural|neural|premium|enhanced|online/i.test(v.name)) n += 50
@@ -605,10 +625,15 @@ function autoVoice() {
   const vs = enVoices().filter(v => !bad.has(v.name))
   return ranked().find(v => !bad.has(v.name) && v.localService !== false && score(v) >= 60) || vs.find(v => v.default) || vs.find(v => /en[-_]IN/i.test(v.lang)) || vs[0] || null
 }
+function noHindi() {
+  let all = []; try { all = speechSynthesis.getVoices() } catch {}
+  if (LANG === 'hi' && !tts && all.length && !enVoices().length) voiceNote('इस डिवाइस पर हिन्दी आवाज़ नहीं मिली। फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में हिन्दी आवाज़ डाउनलोड करें।')
+}
 function fillVoices() {
   const el = $('v-sel')
   el.innerHTML = '<option value="">Automatic (best on this device)</option>' + (tts ? CLAUDE.map(c => `<option value="claude:${c}">Claude voice, ${c}</option>`).join('') : '') + ranked().map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')
   el.value = vname; if (el.value !== vname) el.value = ''
+  noHindi()
 }
 window.claude?.use?.('tts').then(t => { tts = t; fillVoices() }).catch(() => {})
 try { speechSynthesis.addEventListener('voiceschanged', fillVoices) } catch {}
@@ -642,8 +667,8 @@ function webSay(text, plain) {
     // if this voice gives no sound, mark it and say the line again in the device's default voice
     const retry = () => { if (started || plain || id !== sayId) return; started = true; if (v) bad.add(v.name); try { speechSynthesis.cancel() } catch {} webSay(text, true); voiceNote('That voice gave no sound here, so I switched to the device default.') }
     // one sentence per utterance: more natural pauses, and long passages no longer get cut off
-    for (const [n, part] of (text.match(/[^.!?]+[.!?]*/g) || [text]).entries()) {
-      const u = new SpeechSynthesisUtterance(part.trim()); if (v) { u.voice = v; u.lang = v.lang }
+    for (const [n, part] of (text.match(/[^.!?।]+[.!?।]*/g) || [text]).entries()) {
+      const u = new SpeechSynthesisUtterance(part.trim()); if (v) { u.voice = v; u.lang = v.lang } else if (LANG === 'hi') u.lang = 'hi-IN'
       u.rate = RATES[rate][0]
       if (!n) { u.onstart = () => { started = true }; u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') retry() }; setTimeout(retry, 3000) }
       speechSynthesis.speak(u)
@@ -653,17 +678,23 @@ function webSay(text, plain) {
 function voiceNote(t) { const el = $('v-note'); if (el) el.textContent = t }
 function say(text) {
   if (!voiceOn) return
+  text = tr(text)
   const cl = vname.startsWith('claude:') ? vname.slice(7) : null
   if (!tts || (vname && !cl)) return webSay(text)
   const id = ++sayId, t0 = performance.now(), opts = {}
   if (rate !== 'normal') opts.rate = RATES[rate][1]
   if (cl) opts.voice = cl
+  if (LANG === 'hi') opts.language = 'hi'
   const done = Object.keys(opts).length ? tts.speak(text, opts) : tts.speak(text)
   // a failure to start (not a later interruption) falls back to the device voice, so the coach is never silent
   done.catch(e => { if (e?.code === 'not_granted') { tts = null; fillVoices() } if (id === sayId && (performance.now() - t0 < 1500 || e?.code === 'not_granted' || e?.code === 'rate_limited')) webSay(text) })
 }
 function hush() { try { tts?.stop() } catch {} try { speechSynthesis.cancel() } catch {} }
 const seg = (id, name, opts, val) => { $(id).innerHTML = opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}>${l}</label>`).join('') }
+seg('lang-seg', 'lang', [['en', 'English'], ['hi', 'हिन्दी']], LANG)
+$('lang').textContent = LANG === 'hi' ? 'English' : 'हिन्दी'; $('lang').lang = LANG === 'hi' ? 'en' : 'hi'
+$('lang').onclick = () => setLang(LANG === 'hi' ? 'en' : 'hi')
+$('lang-seg').onchange = e => setLang(e.target.value)
 seg('rate', 'rate', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], rate)
 seg('explain', 'explain', [['always', 'Every time'], ['first', 'First time'], ['never', 'Never']], explain)
 seg('hum', 'hum', [['1', 'On'], ['0', 'Off']], hum ? '1' : '0')
@@ -673,7 +704,7 @@ $('v-sel').onchange = e => { vname = e.target.value; store.set('vname', vname); 
 $('rate').onchange = e => { rate = e.target.value; store.set('rate', rate) }
 $('explain').onchange = e => { explain = e.target.value; store.set('explain', explain) }
 $('hum').onchange = e => { hum = e.target.value === '1'; store.set('hum', e.target.value) }
-$('v-test').onclick = () => { unlock(); voiceNote(''); tone(880); const was = voiceOn; voiceOn = true; say('This is how I will guide you. Breathe in, and slowly out.'); voiceOn = was }
+$('v-test').onclick = () => { unlock(); voiceNote(''); tone(880); const was = voiceOn; voiceOn = true; say('This is how I will guide you. Breathe in, and slowly out.'); voiceOn = was; noHindi() }
 
 // session
 const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d'), vid = $('vid'), C = 339.3
@@ -810,7 +841,7 @@ function paint() {
   const breath = !!(sess.e?.breath && v.state === 'active' && !paused)
   if (P.breath !== breath) { P.breath = breath; stage.classList.toggle('breath', breath) }
   put($('chip'), 'chip', paused ? 'Paused' : sess.done ? 'Done' : !cam ? 'Voice only' : !pose ? 'Loading' : v.blind && kind !== 'frame' ? 'Timing this one' : v.level != null && sess.steady.still ? 'Steady' : v.ok ? 'Tracking you' : feat?.seen ? 'Watching' : 'Looking for you')
-  const how = sess.e?.how || '', cue = sess.cue || note
+  const how = tr(sess.e?.how || ''), cue = sess.cue || note
   if (!cam) put($('blind'), 'blind', sess.done ? '' : how)
   if (put($('cue'), 'cue', sess.done ? '' : !cam && how && cue.includes(how) ? '' : cue)) { $('cue').classList.toggle('long', P.cue.length > 110); again($('cue'), 'in') }
 }
@@ -849,7 +880,7 @@ async function begin(cam) {
   $('segs').innerHTML = routine.steps.map(() => '<i><b></b></i>').join('')
   $('flip').hidden = !cam; cv.hidden = !cam; $('blind').hidden = cam; $('load').textContent = ''
   stage.classList.toggle('novid', !cam); $('ref').classList.remove('big'); refKey = ''
-  sess = new Session(routine, { say, blind: !cam, explain, steadySound: hum && voiceOn }); closeSheets()
+  sess = new Session(routine, { say, blind: !cam, explain, steadySound: hum && voiceOn, tr }); closeSheets()
   cancelAnimationFrame(refRaf); refRaf = requestAnimationFrame(drawRef)
   document.body.classList.add('on'); document.querySelector('main').inert = true
   try { lock = await navigator.wakeLock?.request('screen') } catch {}
@@ -857,7 +888,7 @@ async function begin(cam) {
     note = 'Getting the camera ready.'; say(note); paint(); raf = requestAnimationFrame(frame)
     try { await loadPose() } catch (e) {
       $('load').textContent = 'The pose tracker could not load, so this session is voice only.'
-      sess = new Session(routine, { say, blind: true, explain })
+      sess = new Session(routine, { say, blind: true, explain, tr })
       cv.hidden = true; $('blind').hidden = false; $('flip').hidden = true; stage.classList.add('novid'); pose = { detectForVideo: () => ({}) }
     }
     if (!sess) return

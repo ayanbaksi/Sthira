@@ -351,12 +351,13 @@ const PRAISE = ['Well done.', 'Nicely done.', 'Good work.']
 // steadySound: explain the drone aloud the first time a pose uses it.
 // blind: no camera, so every step is paced by the clock. explain: 'first' (each pose once), 'always' or 'never'.
 export class Session {
-  constructor(routine, { say, blind = false, explain = 'first', steadySound = false }) {
+  constructor(routine, { say, blind = false, explain = 'first', steadySound = false, tr = t => t }) {
+    this.tr = tr // translates each spoken line
     this.steps = routine.steps; this.frame = routine.frame; this.setup = routine.setup; this.say = say; this.blindAll = blind; this.explain = explain; this.steadySound = steadySound
     this.steady = new Steadiness(); this.stillest = null // { secs, name } of the longest still stretch
     this.mem = {}; this.sm = {}; this.told = {}; this.quiet = 0; this.done = false; this.i = -1; this.ok = false
   }
-  speak(text, now) { this.cue = text; this.say(text); this.quiet = now + 600 + text.split(/\s+/).length * 400 }
+  speak(text, now) { text = this.tr(text); this.cue = text; this.say(text); this.quiet = now + 600 + text.split(/\s+/).length * 400 }
   start(now) {
     const lead = 'Move gently, and stop if anything hurts or you feel dizzy. '
     if (this.blindAll || !this.frame) return this.goto(0, now, lead)
