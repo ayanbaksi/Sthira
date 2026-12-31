@@ -4,6 +4,8 @@ Sthira (Sanskrit for "steady") is a beginner yoga coach that runs in the browser
 
 **Try it:** https://sush0408.github.io/Sthira/
 
+**Title sponsor:** [Moveboard](https://moveboard.in) · **Built by** [Wityliti](https://wityliti.io)
+
 - No server and no account. Pose tracking runs on your device, and video never leaves it.
 - Works in Chrome and Safari on phone, iPad and laptop.
 - A session library of 10 templates, filtered by focus: full body, back and belly, core and strength, hips and legs, balance, shoulders and neck, calm. Each can run short, normal or long.
@@ -66,6 +68,25 @@ Planned. `coach.js` has no browser code in it, so the same pose rules and sessio
 ## Contributing
 
 Useful help: testing with real bodies and reporting where it miscounts, tuning thresholds, adding poses (surya namaskar is the obvious next one), and voices in Indian languages.
+
+## Built by and sponsored by
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <sub>TITLE SPONSOR</sub><br>
+      <a href="https://moveboard.in"><b>Moveboard</b></a><br>
+      Home wall bars for training at home. Moveboard backs Sthira so that anyone can practise for free.
+    </td>
+    <td align="center" width="50%">
+      <sub>BUILT BY</sub><br>
+      <a href="https://wityliti.io"><b>Wityliti</b></a><br>
+      Sthira is designed, built and maintained by the team at Wityliti.
+    </td>
+  </tr>
+</table>
+
+Want to support Sthira too? Open an issue or get in touch through [Wityliti](https://wityliti.io).
 
 ## Licence
 
