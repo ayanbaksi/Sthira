@@ -67,117 +67,237 @@ export class Osc {
 
 const floor = f => f.tilt > 45
 const stand = f => f.tilt < 28 && f.feet
-const twisted = f => floor(f) && f.knee < 150 && Math.abs(f.lateral) > 0.07
-const warrior = f => {
-  const b = Math.min(f.kneeL, f.kneeR), s = Math.max(f.kneeL, f.kneeR)
-  return f.feet && f.stance > 0.55 && b < 150 && b > 90 && s > 150 && f.armDrop < 0.18
-}
-const warriorFix = f => {
-  const b = Math.min(f.kneeL, f.kneeR), s = Math.max(f.kneeL, f.kneeR)
-  return !(f.stance > 0.55) ? 'Step your feet wider apart.'
-    : b >= 150 ? 'Bend your front knee.'
-    : b <= 90 ? 'Not so deep. Ease out of the bend.'
-    : s <= 150 ? 'Straighten your back leg.'
-    : 'Lift your arms to shoulder height.'
+const anywhere = () => true
+const kneeSide = f => f.kneeL < f.kneeR ? 'l' : 'r'
+const SEE_STAND = 'Stand facing the camera so I can see you from head to feet.'
+const SEE_FLOOR = 'Come onto your mat, side-on to the camera.'
+
+// Every pose the coach knows. kind: 'hold' (seconds) or 'reps' (count). def: default target.
+// pos: 'floor' or 'stand', for phone placement. A pose with `ready` is tracked by the camera; one without is timed.
+// sided poses run twice, once per side.
+export const POSES = {
+  catcow: {
+    name: 'Cat-cow', sk: 'Marjaryasana-Bitilasana', kind: 'reps', def: 8, pos: 'floor', focus: ['Back & belly'],
+    how: 'Come onto your hands and knees, side-on to the camera. Breathe in, drop your belly and look up. Breathe out, round your back and tuck your chin.',
+    ready: f => floor(f) && f.knee < 135, setupCue: 'Come onto your hands and knees, side-on to the camera.',
+    signal: f => f.headLift, minRange: 0.06, pace: 8000,
+    cueA: 'Breathe in, belly down, look up.', cueB: 'Breathe out, round your back.',
+    review: r => r.dur < 1500 ? 'Slow down and move with your breath.' : null,
+    nudge: 'Look up as you breathe in, then tuck your chin as you breathe out.'
+  },
+  bridge: {
+    name: 'Bridge', sk: 'Setu Bandhasana', kind: 'reps', def: 8, pos: 'floor', focus: ['Core & strength', 'Back & belly'],
+    how: 'Lie on your back, knees bent, feet flat and hip-width apart. Press through your feet, lift your hips, hold for two breaths, then lower.',
+    ready: f => floor(f) && f.legs && f.knee < 135 && f.hip > 95, setupCue: 'Lie on your back with your knees bent and feet flat.',
+    signal: f => f.hip, minRange: 18, pace: 12000,
+    cueA: 'Press through your feet and lift your hips.', cueB: 'Slowly lower down.',
+    review: r => r.peak < 150 ? 'Next time, lift your hips a little higher.' : r.dur < 3000 ? 'Hold at the top for two slow breaths.' : null,
+    nudge: 'Press through your feet and lift your hips.'
+  },
+  kneeschest: {
+    name: 'Knees to chest', sk: 'Pawanmuktasana', kind: 'hold', def: 25, pos: 'floor', focus: ['Back & belly', 'Calm'],
+    how: 'Lie on your back. Hug both knees in to your chest and keep your head down. Breathe slowly.',
+    ready: floor, setupCue: 'Lie on your back.',
+    inPose: f => floor(f) && f.hip < 80, fix: () => 'Hug your knees closer to your chest.'
+  },
+  twist: {
+    name: 'Lying twist', sk: 'Supta Matsyendrasana', kind: 'hold', def: 25, pos: 'floor', focus: ['Back & belly', 'Calm'], sided: true,
+    how: 'Lie on your back with your arms out wide. Drop both bent knees to one side and look the other way.',
+    how2: 'Bring your knees back to the middle, then drop them to the other side.',
+    ready: floor, setupCue: 'Lie on your back with your knees bent.',
+    inPose: f => floor(f) && f.knee < 150 && Math.abs(f.lateral) > 0.07, sideOf: f => Math.sign(f.lateral),
+    fix: () => 'Let both knees drop to one side.', swap: 'Bring your knees across to the other side.'
+  },
+  child: {
+    name: "Child's pose", sk: 'Balasana', kind: 'hold', def: 30, pos: 'floor', focus: ['Back & belly', 'Calm'],
+    how: 'Kneel, sit back on your heels and fold forward. Rest your forehead down and stretch your arms out in front.',
+    ready: anywhere, setupCue: SEE_FLOOR,
+    inPose: f => f.tilt > 40 && f.knee < 80 && f.hip < 85, fix: () => 'Sit back towards your heels and fold forward.'
+  },
+  downdog: {
+    name: 'Downward dog', sk: 'Adho Mukha Svanasana', kind: 'hold', def: 20, pos: 'floor', focus: ['Full body', 'Shoulders & neck', 'Hips & legs'],
+    how: 'From hands and knees, tuck your toes and lift your hips up and back into an upside-down V. Keep your knees soft and press the floor away.',
+    ready: anywhere, setupCue: SEE_FLOOR,
+    inPose: f => f.hip < 115 && f.knee > 130 && f.tilt > 20 && f.armDrop > 0.25,
+    fix: f => !(f.knee > 130) ? 'Straighten your legs a little more.' : 'Lift your hips up and back.'
+  },
+  cobra: {
+    name: 'Cobra', sk: 'Bhujangasana', kind: 'hold', def: 15, pos: 'floor', focus: ['Back & belly', 'Core & strength'],
+    how: 'Lie on your front with your hands under your shoulders. Breathe in and lift your chest, keeping your elbows bent and hips on the floor.',
+    ready: floor, setupCue: 'Lie on your front, side-on to the camera.',
+    inPose: f => f.tilt > 35 && f.tilt < 82 && f.knee > 140 && f.headLift > 0.1,
+    fix: f => f.tilt >= 82 ? 'Lift your chest a little higher.' : 'Keep your legs long and your hips down.'
+  },
+  plank: {
+    name: 'Plank', sk: 'Phalakasana', kind: 'hold', def: 20, pos: 'floor', focus: ['Core & strength'],
+    how: 'Hands under your shoulders, legs straight back, toes tucked. Keep one straight line from head to heels. Drop to your knees if you need to.',
+    ready: floor, setupCue: 'Come onto your hands and knees, side-on to the camera.',
+    inPose: f => f.tilt > 60 && f.hip > 150 && f.knee > 145 && f.armDrop > 0.3,
+    fix: f => !(f.armDrop > 0.3) ? 'Push up onto straight arms.' : !(f.hip > 150) ? 'Bring your hips in line with your shoulders and heels.' : 'Straighten your legs.'
+  },
+  seatedfold: {
+    name: 'Seated forward fold', sk: 'Paschimottanasana', kind: 'hold', def: 30, pos: 'floor', focus: ['Hips & legs', 'Calm'],
+    how: 'Sit with your legs straight out in front. Breathe in and sit tall, then fold forward from your hips. Bend your knees a little if your back rounds.',
+    ready: anywhere, setupCue: 'Sit on your mat, side-on to the camera.',
+    inPose: f => f.knee > 140 && f.hip < 88, fix: f => !(f.knee > 140) ? 'Stretch your legs out longer.' : 'Fold forward from your hips.'
+  },
+  butterfly: {
+    name: 'Butterfly', sk: 'Baddha Konasana', kind: 'hold', def: 40, pos: 'floor', focus: ['Hips & legs', 'Calm'],
+    how: 'Sit tall, bring the soles of your feet together and let your knees fall out to the sides. Hold your feet and breathe.'
+  },
+  lunge: {
+    name: 'Low lunge', sk: 'Anjaneyasana', kind: 'hold', def: 20, pos: 'floor', focus: ['Hips & legs', 'Full body'], sided: true,
+    how: 'Step one foot forward between your hands and lower your back knee to the mat. Lift your chest and reach your arms up.',
+    how2: 'Switch legs: other foot forward, back knee down.'
+  },
+  rest: {
+    name: 'Rest', sk: 'Shavasana', kind: 'hold', def: 120, pos: 'floor', focus: ['Calm'], breath: true,
+    how: 'Lie flat on your back, arms relaxed, eyes closed. Breathe slowly. I will tell you when the time is up.'
+  },
+  seatedbreath: {
+    name: 'Seated breathing', sk: 'Sukhasana', kind: 'hold', def: 60, pos: 'floor', focus: ['Calm'], breath: true,
+    how: 'Sit cross-legged with a tall back and hands on your knees. Breathe in for four counts and out for six.'
+  },
+  reach: {
+    name: 'Mountain reach', sk: 'Urdhva Hastasana', kind: 'hold', def: 20, pos: 'stand', focus: ['Full body', 'Shoulders & neck'],
+    how: 'Stand tall, feet hip-width apart. Breathe in and reach both arms straight up. Keep your shoulders relaxed.',
+    ready: stand, setupCue: SEE_STAND,
+    inPose: f => stand(f) && f.wristUp > 0.15 && f.knee > 155,
+    fix: f => !(f.wristUp > 0.15) ? 'Reach both arms straight up.' : 'Straighten your legs.'
+  },
+  fold: {
+    name: 'Standing forward fold', sk: 'Uttanasana', kind: 'hold', def: 20, pos: 'stand', focus: ['Hips & legs', 'Back & belly'],
+    how: 'Stand with feet hip-width apart. Bend your knees a little and fold forward from your hips. Let your head and arms hang heavy.',
+    ready: f => f.feet, setupCue: SEE_STAND,
+    inPose: f => f.feet && f.hip < 110, fix: () => 'Fold forward from your hips and let your head hang.'
+  },
+  chair: {
+    name: 'Chair', sk: 'Utkatasana', kind: 'hold', def: 20, pos: 'stand', focus: ['Core & strength', 'Hips & legs'],
+    how: 'Feet hip-width apart. Bend your knees and sit back as if into a chair. Keep your chest lifted and your weight in your heels.',
+    ready: f => f.tilt < 50 && f.feet, setupCue: SEE_STAND,
+    inPose: f => f.tilt < 55 && f.feet && f.knee > 95 && f.knee < 150,
+    fix: f => f.knee >= 150 ? 'Bend your knees a little more, as if sitting back.' : f.knee <= 95 ? 'Not so deep. Come up a little.' : 'Lift your chest.'
+  },
+  squat: {
+    name: 'Squats', sk: 'Utkatasana flow', kind: 'reps', def: 10, pos: 'stand', focus: ['Core & strength', 'Hips & legs'],
+    how: 'Feet a little wider than your hips. Breathe in and sit back and down, arms forward. Breathe out and stand up tall.',
+    ready: f => f.tilt < 40 && f.feet, setupCue: SEE_STAND,
+    signal: f => 180 - f.knee, minRange: 35, pace: 6000,
+    cueA: 'Sit back and down.', cueB: 'Stand up tall.',
+    review: r => r.peak < 60 ? 'Sit a little lower if your knees are happy.' : r.dur < 1200 ? 'Slow down and control it.' : null,
+    nudge: 'Bend your knees and sit back, then stand up.'
+  },
+  warrior2: {
+    name: 'Warrior two', sk: 'Virabhadrasana II', kind: 'hold', def: 20, pos: 'stand', focus: ['Hips & legs', 'Balance', 'Full body'], sided: true,
+    how: 'Step your feet wide apart. Turn one foot out and bend that knee. Stretch your arms out level with your shoulders and look over your front hand.',
+    how2: 'Straighten up, turn the other foot out and bend that knee.',
+    ready: f => f.tilt < 35 && f.feet, setupCue: SEE_STAND,
+    inPose: f => { const b = Math.min(f.kneeL, f.kneeR), s = Math.max(f.kneeL, f.kneeR); return f.feet && f.stance > 0.55 && b < 150 && b > 90 && s > 150 && f.armDrop < 0.18 },
+    sideOf: kneeSide, swap: 'Turn and bend the other knee.',
+    fix: f => {
+      const b = Math.min(f.kneeL, f.kneeR), s = Math.max(f.kneeL, f.kneeR)
+      return !(f.stance > 0.55) ? 'Step your feet wider apart.' : b >= 150 ? 'Bend your front knee.' : b <= 90 ? 'Not so deep. Ease out of the bend.'
+        : s <= 150 ? 'Straighten your back leg.' : 'Lift your arms to shoulder height.'
+    }
+  },
+  tree: {
+    name: 'Tree', sk: 'Vrikshasana', kind: 'hold', def: 20, pos: 'stand', focus: ['Balance'], sided: true,
+    how: 'Stand tall and shift your weight onto one leg. Place the other foot on your calf or inner thigh, not on the knee. Bring your palms together or reach up.',
+    how2: 'Lower your foot and switch to the other leg.',
+    ready: stand, setupCue: SEE_STAND,
+    inPose: f => f.tilt < 25 && Math.min(f.kneeL, f.kneeR) < 130 && Math.max(f.kneeL, f.kneeR) > 155,
+    sideOf: kneeSide, swap: 'Switch to the other leg.',
+    fix: f => Math.max(f.kneeL, f.kneeR) <= 155 ? 'Straighten your standing leg.' : 'Lift one foot onto your calf or inner thigh.'
+  },
+  sidestretch: {
+    name: 'Side stretch', sk: 'Parsva Urdhva Hastasana', kind: 'hold', def: 15, pos: 'stand', focus: ['Shoulders & neck', 'Full body'], sided: true,
+    how: 'Stand tall and reach both arms up. Hold one wrist and lean gently to that side, keeping both feet grounded.',
+    how2: 'Come back to the middle and lean to the other side.'
+  },
+  shoulderrolls: {
+    name: 'Shoulder rolls', sk: 'Skandha Chakra', kind: 'reps', def: 8, pos: 'stand', focus: ['Shoulders & neck'],
+    how: 'Stand or sit tall with your arms relaxed. Lift your shoulders up to your ears, roll them back and let them drop.',
+    pace: 6000, cueA: 'Lift your shoulders up to your ears.', cueB: 'Roll them back and down.'
+  },
+  breath: {
+    name: 'Standing breath', sk: 'Tadasana', kind: 'hold', def: 30, pos: 'stand', focus: ['Calm'], breath: true,
+    how: 'Stand tall, arms by your sides. Breathe in for four counts and out for six.'
+  }
 }
 
-export const ROUTINES = [
-  {
-    id: 'floor', name: 'Floor starter', mins: 10, frame: 'lying',
-    setup: 'Lay your mat with its long side facing the phone. Put the phone low, two to three metres away, turned sideways. Then lie down on the mat.',
-    steps: [
-      {
-        name: 'Cat-cow', sk: 'Marjaryasana-Bitilasana', kind: 'reps', target: 8,
-        how: 'Come onto your hands and knees, side-on to the camera. Breathe in, drop your belly and look up. Breathe out, round your back and tuck your chin.',
-        ready: f => floor(f) && f.knee < 135, setupCue: 'Come onto your hands and knees, side-on to the camera.',
-        signal: f => f.headLift, minRange: 0.06, pace: 8000,
-        cueA: 'Breathe in, belly down, look up.', cueB: 'Breathe out, round your back.',
-        review: r => r.dur < 1500 ? 'Slow down and move with your breath.' : null,
-        nudge: 'Look up as you breathe in, then tuck your chin as you breathe out.'
-      },
-      {
-        name: 'Bridge', sk: 'Setu Bandhasana', kind: 'reps', target: 8,
-        how: 'Lie on your back, knees bent, feet flat and hip-width apart. Press through your feet, lift your hips, hold for two breaths, then lower.',
-        ready: f => floor(f) && f.legs && f.knee < 135 && f.hip > 95, setupCue: 'Lie on your back with your knees bent and feet flat.',
-        signal: f => f.hip, minRange: 18, pace: 12000,
-        cueA: 'Press through your feet and lift your hips.', cueB: 'Slowly lower down.',
-        review: r => r.peak < 150 ? 'Next time, lift your hips a little higher.' : r.dur < 3000 ? 'Hold at the top for two slow breaths.' : null,
-        nudge: 'Press through your feet and lift your hips.'
-      },
-      {
-        name: 'Knees to chest', sk: 'Pawanmuktasana', kind: 'hold', target: 25,
-        how: 'Stay on your back. Hug both knees in to your chest and keep your head down. Breathe slowly.',
-        ready: floor, setupCue: 'Lie on your back.',
-        inPose: f => floor(f) && f.hip < 80, fix: () => 'Hug your knees closer to your chest.'
-      },
-      {
-        name: 'Lying twist', sk: 'Supta Matsyendrasana', kind: 'hold', target: 25,
-        how: 'Stay on your back with your arms out wide. Drop both bent knees to one side and look the other way.',
-        ready: floor, setupCue: 'Lie on your back with your knees bent.',
-        inPose: (f, m) => { const ok = twisted(f); if (ok) m.twist = Math.sign(f.lateral); return ok },
-        fix: () => 'Let both knees drop to one side.'
-      },
-      {
-        name: 'Lying twist, other side', sk: 'Supta Matsyendrasana', kind: 'hold', target: 25,
-        how: 'Bring your knees back to the middle, then drop them to the other side. Look the opposite way.',
-        ready: floor, setupCue: 'Lie on your back with your knees bent.',
-        inPose: (f, m) => twisted(f) && (!m.twist || Math.sign(f.lateral) !== m.twist),
-        fix: f => twisted(f) ? 'Bring your knees across to the other side.' : 'Let both knees drop to the side.'
-      },
-      {
-        name: 'Rest', sk: 'Shavasana', kind: 'hold', target: 120, breath: true,
-        how: 'Lie flat on your back, arms relaxed, eyes closed. Breathe slowly. I will tell you when the time is up.'
-      }
-    ]
-  },
-  {
-    id: 'stand', name: 'Standing starter', mins: 5, frame: 'standing',
-    setup: 'Lay your mat with its long side facing the phone. Prop the phone upright at waist height, two to three metres away. Then stand in the middle of the mat, facing it.',
-    steps: [
-      {
-        name: 'Mountain reach', sk: 'Urdhva Hastasana', kind: 'hold', target: 20,
-        how: 'Stand tall, feet hip-width apart. Breathe in and reach both arms straight up. Keep your shoulders relaxed.',
-        ready: stand, setupCue: 'Stand facing the camera so I can see you from head to feet.',
-        inPose: f => stand(f) && f.wristUp > 0.15 && f.knee > 155,
-        fix: f => !(f.wristUp > 0.15) ? 'Reach both arms straight up.' : 'Straighten your legs.'
-      },
-      {
-        name: 'Chair', sk: 'Utkatasana', kind: 'hold', target: 20,
-        how: 'Feet hip-width apart. Bend your knees and sit back as if into a chair. Keep your chest lifted and your weight in your heels.',
-        ready: f => f.tilt < 50 && f.feet, setupCue: 'Stand facing the camera so I can see you from head to feet.',
-        inPose: f => f.tilt < 55 && f.feet && f.knee > 95 && f.knee < 150,
-        fix: f => f.knee >= 150 ? 'Bend your knees a little more, as if sitting back.' : f.knee <= 95 ? 'Not so deep. Come up a little.' : 'Lift your chest.'
-      },
-      {
-        name: 'Warrior two', sk: 'Virabhadrasana II', kind: 'hold', target: 20,
-        how: 'Step your feet wide apart. Turn one foot out and bend that knee. Stretch your arms out level with your shoulders and look over your front hand.',
-        ready: f => f.tilt < 35 && f.feet, setupCue: 'Stand facing the camera so I can see you from head to feet.',
-        inPose: (f, m) => { const ok = warrior(f); if (ok) m.front = f.kneeL < f.kneeR ? 'l' : 'r'; return ok },
-        fix: warriorFix
-      },
-      {
-        name: 'Warrior two, other side', sk: 'Virabhadrasana II', kind: 'hold', target: 20,
-        how: 'Straighten up, turn the other foot out and bend that knee. Arms level, look over your front hand.',
-        ready: f => f.tilt < 35 && f.feet, setupCue: 'Stand facing the camera so I can see you from head to feet.',
-        inPose: (f, m) => warrior(f) && (!m.front || (f.kneeL < f.kneeR ? 'l' : 'r') !== m.front),
-        fix: f => warrior(f) ? 'Turn and bend the other knee.' : warriorFix(f)
-      },
-      {
-        name: 'Standing breath', sk: 'Tadasana', kind: 'hold', target: 30, breath: true,
-        how: 'Stand tall, arms by your sides. Breathe in for four counts and out for six.'
-      }
-    ]
-  }
+export const FOCUS = ['Full body', 'Back & belly', 'Core & strength', 'Hips & legs', 'Balance', 'Shoulders & neck', 'Calm']
+
+// The session library. items: [pose, target, side]. side 'a' or 'b' places one side of a sided pose on its own; without it both sides run back to back.
+export const TEMPLATES = [
+  { id: 'floor', name: 'Gentle floor starter', focus: 'Back & belly', level: 'Beginner', cover: 'kneeschest',
+    desc: 'The easiest place to begin. Slow moves on your back and knees to loosen the spine and belly.',
+    items: [['catcow', 8], ['bridge', 8], ['kneeschest', 25], ['twist', 25], ['rest', 120]] },
+  { id: 'stand', name: 'Standing starter', focus: 'Full body', level: 'Beginner', cover: 'warrior2',
+    desc: 'Four basic standing shapes to learn your alignment. No getting down on the floor.',
+    items: [['reach', 20], ['chair', 20], ['warrior2', 20], ['breath', 30]] },
+  { id: 'reset', name: 'Quick reset', focus: 'Full body', level: 'Beginner', cover: 'reach',
+    desc: 'A quick stretch between tasks. Reach, fold, wake up your legs and breathe.',
+    items: [['reach', 15], ['fold', 15], ['chair', 15], ['breath', 30]] },
+  { id: 'morning', name: 'Morning wake-up', focus: 'Full body', level: 'Beginner', cover: 'downdog',
+    desc: 'Warm the spine on the mat, then stand up and open the whole body for the day.',
+    items: [['catcow', 8], ['child', 30], ['downdog', 20], ['fold', 20], ['reach', 20], ['sidestretch', 15], ['breath', 30]] },
+  { id: 'desk', name: 'Desk break', focus: 'Shoulders & neck', level: 'Beginner', cover: 'sidestretch',
+    desc: 'Undo the hunch from sitting. Shoulders, side body and the back of the legs, all standing.',
+    items: [['shoulderrolls', 8], ['reach', 20], ['sidestretch', 15], ['fold', 20], ['chair', 15], ['breath', 30]] },
+  { id: 'core', name: 'Core and strength', focus: 'Core & strength', level: 'Some practice', cover: 'plank',
+    desc: 'Short holds that build strength in the belly, back and legs. Rest whenever you need to.',
+    items: [['catcow', 6], ['plank', 20], ['cobra', 15], ['bridge', 10], ['squat', 10], ['chair', 20], ['plank', 20], ['child', 30]] },
+  { id: 'hips', name: 'Hips and legs', focus: 'Hips & legs', level: 'Some practice', cover: 'lunge',
+    desc: 'Strengthen the legs standing, then open the hips and hamstrings on the mat.',
+    items: [['squat', 8], ['warrior2', 20], ['lunge', 20], ['butterfly', 40], ['seatedfold', 30], ['rest', 60]] },
+  { id: 'balance', name: 'Balance and focus', focus: 'Balance', level: 'Some practice', cover: 'tree',
+    desc: 'Steady standing poses that train balance and attention. Stand near a wall if you wobble.',
+    items: [['reach', 20], ['tree', 20], ['warrior2', 20], ['chair', 20], ['breath', 40]] },
+  { id: 'sun', name: 'Sun salutation, slow', focus: 'Full body', level: 'Some practice', cover: 'cobra',
+    desc: 'One slow round of Surya Namaskar, held pose by pose so you can learn each shape.',
+    items: [['reach', 10], ['fold', 10], ['lunge', 10, 'a'], ['plank', 10], ['cobra', 10], ['downdog', 15], ['lunge', 10, 'b'], ['fold', 10], ['reach', 10], ['breath', 20]] },
+  { id: 'winddown', name: 'Evening wind-down', focus: 'Calm', level: 'Beginner', cover: 'child',
+    desc: 'Slow floor poses and long breaths to settle before bed.',
+    items: [['catcow', 6], ['child', 40], ['seatedfold', 30], ['butterfly', 40], ['kneeschest', 30], ['twist', 30], ['rest', 120]] }
 ]
+
+const INTRO_SECS = 14
+// Turns a template or a saved custom session into a runnable routine. scale stretches or shortens every target.
+export function buildRoutine(def, scale = 1) {
+  const steps = [], seen = {}
+  for (const [id, t, side] of def.items) {
+    const p = POSES[id]; if (!p) continue
+    const raw = (t ?? p.def) * scale
+    const target = p.kind === 'reps' ? Math.max(3, Math.round(raw)) : Math.max(10, Math.round(raw / 5) * 5)
+    for (const second of p.sided ? (side === 'a' ? [false] : side === 'b' ? [true] : [false, true]) : [false]) {
+      const s = { ...p, id, target, second, flip: second, name: p.name + (second ? ', other side' : '') }
+      if (p.sided && p.inPose) {
+        s.inPose = (f, m) => { if (!p.inPose(f)) return false; const sd = p.sideOf(f); if (!second) { m[id] = sd; return true } return !m[id] || sd !== m[id] }
+        s.fix = f => second && p.inPose(f) ? p.swap : p.fix(f)
+      }
+      steps.push(s)
+    }
+  }
+  let secs = 0
+  for (const s of steps) { secs += (s.kind === 'reps' ? s.target * (s.pace || 6000) / 1000 : s.target) + (seen[s.id] ? 5 : INTRO_SECS); seen[s.id] = 1 }
+  const lying = steps[0]?.pos === 'floor'
+  return {
+    id: def.id, name: def.name, steps, mins: Math.max(1, Math.round(secs / 60)),
+    place: steps.every(s => s.pos === 'floor') ? 'floor' : steps.every(s => s.pos === 'stand') ? 'stand' : 'mixed',
+    frame: lying ? 'lying' : 'standing',
+    setup: lying ? 'Lay your mat with its long side facing the phone. Put the phone low, two to three metres away, turned sideways. Then get onto the mat.'
+      : 'Lay your mat with its long side facing the phone. Prop the phone upright at waist height, two to three metres away. Then stand in the middle of the mat, facing it.'
+  }
+}
 
 const PRAISE = ['Well done.', 'Nicely done.', 'Good work.']
 
 // Runs one routine. tick(now, f) is called with a clock in ms and the latest features (or null).
-// blind: no camera, so every step is paced by the clock instead of by what is seen.
+// blind: no camera, so every step is paced by the clock. explain: 'first' (each pose once), 'always' or 'never'.
 export class Session {
-  constructor(routine, { say, blind = false }) {
-    this.steps = routine.steps; this.frame = routine.frame; this.setup = routine.setup; this.say = say; this.blindAll = blind
-    this.mem = {}; this.sm = {}; this.quiet = 0; this.done = false; this.i = -1; this.ok = false
+  constructor(routine, { say, blind = false, explain = 'first' }) {
+    this.steps = routine.steps; this.frame = routine.frame; this.setup = routine.setup; this.say = say; this.blindAll = blind; this.explain = explain
+    this.mem = {}; this.sm = {}; this.told = {}; this.quiet = 0; this.done = false; this.i = -1; this.ok = false
   }
   speak(text, now) { this.cue = text; this.say(text); this.quiet = now + 600 + text.split(/\s+/).length * 400 }
   start(now) {
@@ -190,11 +310,10 @@ export class Session {
   checkFrame(now, f) {
     if (now < this.quiet) return
     const lying = this.frame === 'lying'
-    const msg = !(f && f.seen) ? (lying ? 'Lie down on your mat so I can find you.' : 'Step in front of the camera.')
-      : lying && !(f.tilt > 45) ? 'Lie down along your mat.'
+    const msg = !(f && f.seen) ? (lying ? 'Get onto your mat so I can find you.' : 'Step in front of the camera.')
       : !lying && !(f.tilt < 28) ? 'Stand up tall.'
       : !f.full ? 'I cannot see all of you. Move the phone further back, or tilt it, until you fit from head to feet.'
-      : lying && f.spanX < f.spanY * 1.2 ? 'Turn your mat so its long side faces the camera.'
+      : lying && f.tilt > 45 && f.spanX < f.spanY * 1.2 ? 'Turn your mat so its long side faces the camera.'
       : f.size < 0.3 ? 'You are far away. Bring the phone a little closer.' : null
     this.ok = !msg
     if (!msg) {
@@ -211,14 +330,21 @@ export class Session {
       this.done = true; this.state = 'done'
       this.speak('That is your session. Well done. Take a moment before you get up.', now); return
     }
-    const e = this.e = this.steps[i]
+    const e = this.e = this.steps[i], prev = this.steps[i - 1]
     Object.assign(this, {
       i, state: 'setup', blind: this.blindAll || !e.ready, count: 0, held: 0, osc: new Osc(e.minRange || 1),
       peak: -Infinity, upAt: 0, cueAt: 0, seenSince: 0, lostSince: 0, badSince: 0, lastOk: 0, moveAt: 0,
       said: {}, last: now, phase: -1, ok: false
     })
-    this.speak(lead + (i ? 'Next, ' : 'First, ') + e.name + '. ' + e.how, now)
-    this.introUntil = this.quiet // while the pose is being explained
+    if (prev && prev.pos !== e.pos && !this.blindAll) {
+      lead += e.pos === 'stand' ? 'Now stand up. Prop the phone upright at waist height if you can. ' : 'Now come down to the mat. Put the phone low and sideways if you can. '
+    }
+    // Explain a pose in full the first time; after that, or for its other side, just name it.
+    const full = this.explain === 'always' || (this.explain === 'first' && !this.told[e.id])
+    this.told[e.id] = 1
+    const body = full ? e.name + '. ' + e.how : e.second && e.how2 ? 'the other side. ' + e.how2 : e.name + '.'
+    this.speak(lead + (i ? 'Next, ' : 'First, ') + body, now)
+    this.introUntil = full ? this.quiet : 0 // while the pose is being explained
     this.setupBy = this.quiet + 20000
   }
   skip(now) { if (!this.done) this.goto(this.i + 1, now) }
@@ -321,7 +447,7 @@ export class Session {
     const e = this.e || { name: 'Camera check', kind: 'frame' }
     return {
       i: this.i, n: this.steps.length, name: e.name, sk: e.sk, kind: e.kind, target: e.target,
-      count: this.count, held: this.held, state: this.state, introUntil: this.introUntil || 0, how: e.how || '', blind: this.blind, ok: this.ok, cue: this.cue,
+      count: this.count, held: this.held, state: this.state, introUntil: this.introUntil || 0, how: e.how || '', fig: e.id, flip: !!e.flip, blind: this.blind, ok: this.ok, cue: this.cue,
       frac: this.done ? 1 : e.kind === 'frame' ? 0 : e.kind === 'reps' ? this.count / e.target : this.held / e.target
     }
   }

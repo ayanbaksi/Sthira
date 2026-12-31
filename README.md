@@ -6,7 +6,9 @@ Sthira (Sanskrit for "steady") is a beginner yoga coach that runs in the browser
 
 - No server and no account. Pose tracking runs on your device, and video never leaves it.
 - Works in Chrome and Safari on phone, iPad and laptop.
-- Two starter routines: floor (cat-cow, bridge, knees to chest, lying twist, rest) and standing (mountain reach, chair, warrior two, standing breath).
+- A session library of 10 templates, filtered by focus: full body, back and belly, core and strength, hips and legs, balance, shoulders and neck, calm. Each can run short, normal or long.
+- A builder for your own sessions: pick from 22 poses, set reps or seconds, reorder, save.
+- Voice settings: choose the most natural voice on your device, the speed, and how often poses are explained.
 - Before each pose, a full-screen explanation with a moving figure shows how to do it. "Start now" skips it.
 - A small moving reference figure on the camera screen shows each pose. Tap it to enlarge.
 - A camera check at the start tells you aloud how to move the phone or mat until it sees you head to feet.
@@ -51,7 +53,7 @@ Then open http://localhost:8000.
 - `coach.js`: joint-angle maths, the routines and the session engine. It has no DOM code, so it can be tested under Node.
 - `vendor/` and `model/`: MediaPipe Pose Landmarker (see `NOTICE.md`).
 
-Each step in `ROUTINES` is either `reps` (a signal that swings, such as hip angle in bridge) or `hold` (an `inPose` test plus a spoken `fix`). To add a pose, add a step with those functions.
+`POSES` in `coach.js` holds every pose: `reps` poses give a signal that swings (such as hip angle in bridge), `hold` poses give an `inPose` test and a spoken `fix`. A pose without a `ready` test is timed instead of tracked. `TEMPLATES` lists the sessions as `[pose, target]` items. To add a pose, add an entry to `POSES` and a figure with the same id to `figures.js`.
 
 ## Native apps
 

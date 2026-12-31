@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sthira</title>
-<meta name="claude:search" content="Sthira is a beginner yoga coach that watches your pose through the camera, counts repetitions and holds, and corrects you by voice. Pick a floor or standing routine, see how to place the mat and phone, then follow along full screen with a progress ring; a voice-only mode works without a camera. Marigold and deep brown, animated, installable as a phone app. Also known as an AI yoga trainer or pose tracker.">
+<meta name="claude:search" content="Sthira is a beginner yoga coach that watches your pose through the camera, counts repetitions and holds, and corrects you by voice. Pick a session from the library by focus and length or build your own from 22 poses, then follow along full screen with an animated reference figure; a voice-only mode works without a camera. Marigold and deep brown, animated, installable as a phone app. Also known as an AI yoga trainer or pose tracker.">
 <meta name="theme-color" content="#f6b21b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,43 +41,88 @@ svg{display:block}
 @keyframes guide{50%{opacity:.45}}
 
 /* home */
+ol{margin:0;padding:0;list-style:none}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,5vw) 16px}
-.hero{position:relative;margin:0 calc(-1*max(16px,5vw));padding:14px max(16px,5vw) 18px;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,5vw) calc(24px + env(safe-area-inset-bottom))}
+.hero{position:relative;margin:0 calc(-1*max(16px,5vw));padding:14px max(16px,5vw) 16px;overflow-x:clip}
 .hero p{margin:8px 0 0;font-size:18px;line-height:1.35;max-width:22em}
 .sun{position:absolute;right:-40px;top:-64px;width:220px;height:220px;pointer-events:none}
 .sun i{position:absolute;inset:0;border-radius:50%;background:var(--sun);animation:pulse 7s ease-in-out infinite}
 .sun i:nth-child(2){inset:34px;animation-delay:-2.3s;opacity:.8}.sun i:nth-child(3){inset:68px;animation-delay:-4.6s;background:var(--card)}
 .hero>*:not(.sun){position:relative}
-#stat{display:inline-flex;gap:6px;align-items:center;margin-top:12px;background:var(--btn);color:var(--btn-ink);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600}
-#stat[hidden]{display:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.card{background:var(--card);border-radius:24px;padding:16px;animation:rise .5s var(--ease) both}
-.card:nth-child(2){animation-delay:.08s}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
-.pick input{position:absolute;opacity:0}
-.pick label{display:block;border:2px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;line-height:1.2;transition:transform .25s var(--ease),background .25s,border-color .25s}
-.pick label:active{transform:scale(.96)}
-.pick label:has(:checked){border-color:var(--ink);background:var(--bg)}
-.pick b{display:block;font-size:18px}
-ol{margin:0;padding:0;list-style:none}
-#steps li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);animation:rise .4s var(--ease) both;animation-delay:calc(var(--i)*45ms)}
-#steps li span:last-child{white-space:nowrap;font-weight:600;font-size:15px}
-#steps i{font-size:14px;opacity:.7;display:block;line-height:1.2}
-#plan{width:100%;height:auto}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#gear{width:48px;height:48px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;transition:transform .3s var(--ease)}
+#gear:active{transform:rotate(40deg) scale(.94)}
+#gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#stat{display:inline-flex;margin-top:12px;background:var(--btn);color:var(--btn-ink);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600}
+.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,5vw)) 14px;padding:2px max(16px,5vw)}
+.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-size:15px;white-space:nowrap;transition:background .25s,color .25s,transform .2s var(--ease)}
+.chip:active{transform:scale(.94)}
+.chip.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.tcard{display:grid;align-content:start;gap:2px;text-align:left;padding:0 0 12px;border:0;border-radius:22px;background:var(--card);overflow:hidden;line-height:1.2;animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0)*40ms);transition:transform .25s var(--ease)}
+.tcard:active{transform:scale(.96)}
+.tcard>*:not(.thumb){margin:0 12px}
+.tcard b{font-size:18px;font-weight:800;margin-top:8px!important}
+.tcard .tag{font-size:13px;font-weight:600;color:var(--acc)}
+.tcard.new{background:transparent;border:2px dashed var(--ink)}
+.thumb{display:grid;place-items:center;background:#160d05;border-radius:14px;overflow:hidden}
+.tcard .thumb{border-radius:0;padding:6px 14px 2px}
+.thumb.plus{background:transparent;color:var(--ink);font-size:56px;font-weight:400;aspect-ratio:200/128}
+.thumb svg{width:100%;height:auto}
+.fig path{fill:none;stroke:#fff8e8;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.fig circle{fill:#f6b21b}
+.fig rect{fill:#a80f4a}
+.card{background:var(--card);border-radius:24px;padding:16px}
+#plan{width:100%;max-width:420px;height:auto;margin:0 auto}
 #plan .dash{animation:march 1.2s linear infinite}
-#ph{transition:all .4s var(--ease)}
 .tips li{font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
-footer{flex:none;padding:10px max(16px,5vw) max(12px,env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 0 var(--line)}
-.cta{display:flex;gap:10px;max-width:1040px;margin:0 auto}
-.cta button{min-height:54px;border-radius:999px;border:2px solid var(--btn);background:var(--btn);color:var(--btn-ink);padding:0 22px;flex:1.6;transition:transform .2s var(--ease)}
+#install{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+#install button,.ghost{min-height:44px;border-radius:999px;border:2px solid var(--ink);background:transparent;padding:0 18px;white-space:nowrap}
+.ghost:active{transform:scale(.96)}
+
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:4;visibility:hidden;transition:visibility 0s .45s}
+.sheet.open{visibility:visible;transition:none}
+.sheet::before{content:"";position:absolute;inset:0;background:#160d0599;opacity:0;transition:opacity .3s}
+.sheet.open::before{opacity:1}
+.panel{position:absolute;inset:auto 0 0;max-height:94%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;background:var(--card);border-radius:28px 28px 0 0;transform:translateY(102%);transition:transform .45s var(--ease)}
+.sheet.open .panel{transform:none}
+.body{overflow-y:auto;padding:14px 18px 18px;-webkit-overflow-scrolling:touch}
+.foot{flex:none;padding:10px 18px max(12px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line)}
+.x{position:absolute;top:10px;right:10px;z-index:1;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font-size:24px;line-height:1}
+.band{background:#160d05;border-radius:20px;padding:4px 18%;margin-bottom:12px}
+.band svg{width:100%;height:auto}
+.meta{font-weight:600;color:var(--acc);margin-bottom:8px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:999px;padding:3px;margin:10px 0}
+.seg input{position:absolute;opacity:0}
+.seg label{flex:1;text-align:center;min-height:40px;display:grid;place-items:center;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;transition:background .25s,color .25s}
+.seg label:has(:checked){background:var(--btn);color:var(--btn-ink)}
+.steps li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);animation:rise .4s var(--ease) both;animation-delay:calc(var(--i,0)*35ms)}
+.steps .thumb{flex:none;width:68px;padding:2px 4px}
+.grow{flex:1;line-height:1.2}
+.grow i{display:block;font-size:13px;opacity:.75;font-style:normal;margin-top:2px}
+.amt{white-space:nowrap;font-weight:600;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cta{display:flex;gap:10px}
+.cta button{min-height:54px;border-radius:999px;border:2px solid var(--btn);background:var(--btn);color:var(--btn-ink);padding:0 20px;flex:1.6;transition:transform .2s var(--ease)}
 .cta button:active{transform:scale(.96)}
 .cta .ghost{background:transparent;color:var(--ink);border-color:var(--ink);flex:1}
-#msg{color:var(--acc);font-weight:600;margin:8px auto 0;max-width:1040px;font-size:15px;line-height:1.35}
+.cta button:disabled{opacity:.45}
+#msg{color:var(--acc);font-weight:600;margin:8px 0 0;font-size:15px;line-height:1.35}
 #msg:empty{display:none}
-#install{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
-#install[hidden]{display:none}
-#install button{min-height:44px;border-radius:999px;border:2px solid var(--ink);background:transparent;padding:0 18px;white-space:nowrap}
+.f{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+input[type=text],select{width:100%;min-height:48px;font:16px Mukta,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:0 12px}
+.stepper{display:flex;align-items:center;gap:2px;flex:none}
+.stepper b{min-width:4.2em;text-align:center;font-size:15px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font-size:20px;line-height:1;flex:none}
+.ib:active{transform:scale(.9)}
+#b-list li{flex-wrap:wrap}
+#b-list .ops{display:flex;gap:4px;margin-left:auto}
+#b-pick h3{font-size:16px;margin:14px 0 2px}
+#b-pick button.add{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:8px 0}
+#b-pick .thumb{width:68px;flex:none;padding:2px 4px}
 
 /* session: always a dark scene */
 #stage{position:fixed;inset:0;z-index:5;background:#160d05;color:#fff8e8;overflow:hidden;user-select:none;-webkit-user-select:none;visibility:hidden;opacity:0;transform:translateY(5%);transition:opacity .35s,transform .45s var(--ease),visibility 0s .45s;text-shadow:0 1px 3px #0009}
@@ -190,41 +235,74 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 <main><div class="wrap">
   <div class="hero">
     <div class="sun"><i></i><i></i><i></i></div>
-    <h1>Sthira</h1>
-    <p>Your steady yoga coach. It watches your pose, counts for you and tells you what to fix.</p>
+    <div class="hrow"><h1>Sthira</h1><button id="gear" aria-label="Voice and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+    <p>Your steady yoga coach. Pick a session, prop up your phone and follow the voice.</p>
     <div id="stat" hidden></div>
   </div>
-  <div class="grid">
-    <section class="card">
-      <h2>Pick a routine</h2>
-      <div class="pick" id="pick"></div>
-      <ol id="steps"></ol>
-    </section>
-    <section class="card">
-      <h2>Place your mat and phone</h2>
-      <svg id="plan" viewBox="0 0 340 250" role="img" aria-label="Top view: mat with its long side facing the phone, 2 to 3 metres away">
-        <path d="M170 232 L22 62 H318 Z" fill="var(--bg)" opacity=".55"/>
-        <rect x="60" y="34" width="220" height="62" rx="6" fill="var(--acc)"/>
-        <text x="170" y="71" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">Mat, long side to the phone</text>
-        <path class="dash" d="M170 104 V206" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>
-        <rect x="190" y="142" width="74" height="26" rx="13" fill="var(--card)"/>
-        <text x="227" y="160" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="800">2–3 m</text>
-        <rect id="ph" x="148" y="214" width="44" height="22" rx="5" fill="var(--ink)"/>
-        <text x="60" y="230" fill="var(--ink)" font-size="15" font-weight="600" id="phl">Phone</text>
-        <circle cx="300" cy="212" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
-        <text x="300" y="242" text-anchor="middle" fill="var(--ink)" font-size="13">Light here</text>
-      </svg>
-      <ol class="tips" id="tips"></ol>
-      <p class="small" style="margin:10px 0 0">When you start, the coach checks the picture and tells you aloud if the phone or mat needs to move.</p>
-    </section>
-  </div>
+  <div id="chips" class="scroll" role="group" aria-label="Focus"></div>
+  <h2>My sessions</h2>
+  <div id="mine" class="lib"></div>
+  <h2>Session library</h2>
+  <div id="lib" class="lib"></div>
+  <section class="card">
+    <h2>Place your mat and phone</h2>
+    <svg id="plan" viewBox="0 0 340 250" role="img" aria-label="Top view: mat with its long side facing the phone, 2 to 3 metres away">
+      <path d="M170 232 L22 62 H318 Z" fill="var(--bg)" opacity=".55"/>
+      <rect x="60" y="34" width="220" height="62" rx="6" fill="var(--acc)"/>
+      <text x="170" y="71" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">Mat, long side to the phone</text>
+      <path class="dash" d="M170 104 V206" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>
+      <rect x="190" y="142" width="74" height="26" rx="13" fill="var(--card)"/>
+      <text x="227" y="160" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="800">2–3 m</text>
+      <rect x="148" y="214" width="44" height="22" rx="5" fill="var(--ink)"/>
+      <text x="92" y="230" fill="var(--ink)" font-size="15" font-weight="600">Phone</text>
+      <circle cx="300" cy="212" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+      <text x="300" y="242" text-anchor="middle" fill="var(--ink)" font-size="13">Light here</text>
+    </svg>
+    <ol class="tips">
+      <li>Mat poses: phone low and turned sideways, your side to the camera.</li>
+      <li>Standing poses: phone upright at waist height, facing you.</li>
+      <li>Keep the light in front of you, not a bright window behind.</li>
+      <li>When you start, the coach checks the picture and tells you aloud what to move.</li>
+    </ol>
+  </section>
   <div id="install" class="card" hidden><span class="small" id="install-t">Add Sthira to your home screen. It then opens full screen and works offline.</span><button id="install-b">Install</button></div>
   <p class="small" style="margin:14px 0 0">Video stays on your device: the pose tracking runs inside this page. This is a practice guide, not a teacher or medical advice. Move gently and stop if anything hurts.</p>
 </div></main>
-<footer>
-  <div class="cta"><button id="go-cam">Start with camera</button><button id="go-voice" class="ghost">Voice only</button></div>
-  <p id="msg" role="status"></p>
-</footer>
+
+<div class="sheet" id="sh-detail"><div class="panel" role="dialog" aria-label="Session">
+  <button class="x" data-close aria-label="Close">×</button>
+  <div class="body" id="d-body"></div>
+  <div class="foot"><div class="cta"><button id="go-cam">Start with camera</button><button id="go-voice" class="ghost">Voice only</button></div><p id="msg" role="status"></p></div>
+</div></div>
+
+<div class="sheet" id="sh-build"><div class="panel" role="dialog" aria-label="Build a session">
+  <button class="x" data-close aria-label="Close">×</button>
+  <div class="body">
+    <h2>Build a session</h2>
+    <label class="f" for="b-name">Name</label>
+    <input type="text" id="b-name" maxlength="40" autocomplete="off">
+    <p class="small meta" id="b-total" style="margin-top:10px"></p>
+    <ol class="steps" id="b-list"></ol>
+    <div class="row"><button class="ghost" id="b-add">Add a pose</button></div>
+    <div id="b-pick" hidden></div>
+  </div>
+  <div class="foot"><div class="cta"><button id="b-save">Save session</button></div></div>
+</div></div>
+
+<div class="sheet" id="sh-set"><div class="panel" role="dialog" aria-label="Voice and settings">
+  <button class="x" data-close aria-label="Close">×</button>
+  <div class="body">
+    <h2>Voice and settings</h2>
+    <label class="f" for="v-sel">Voice</label>
+    <select id="v-sel"></select>
+    <p class="small" style="margin:8px 0 0">Voices come from your device, so quality varies. Try a few and pick the most natural one. On iPhone, download an Enhanced or Premium voice in Settings, Accessibility, Spoken Content.</p>
+    <span class="f" id="rate-l">Speed</span>
+    <div class="seg" id="rate" role="radiogroup" aria-labelledby="rate-l"></div>
+    <div class="row" style="margin-top:6px"><button class="ghost" id="v-test">Test voice</button></div>
+    <span class="f" id="exp-l">Explain each pose before it starts</span>
+    <div class="seg" id="explain" role="radiogroup" aria-labelledby="exp-l"></div>
+  </div>
+</div></div>
 
 <div id="stage" data-kind="frame">
   <canvas id="cv" hidden></canvas>
@@ -267,43 +345,137 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 <video id="vid" playsinline muted hidden></video>
 
 <script type="module">
-import { ROUTINES, Session, features } from './coach.js'
-import { FIGS, figureAt } from './figures.js'
+import { POSES, TEMPLATES, FOCUS, buildRoutine, Session, features } from './coach.js'
+import { FIGS, figureAt, figureSVG } from './figures.js'
 {
 const $ = id => document.getElementById(id)
 const store = { get: k => { try { return localStorage.getItem('yc.' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('yc.' + k, v) } catch {} } }
-const TIPS = {
-  floor: ['Phone low: on the floor or a low stool, leaning on something steady.', 'Turn the phone sideways so your whole length fits.', 'Lie with your side to the camera, not your feet or head.', 'Keep the light in front of you, not a bright window behind.'],
-  stand: ['Phone upright at waist height, on a table or shelf.', 'Stand in the middle of the mat, facing the phone.', 'Leave room to step your feet wide and reach up.', 'Keep the light in front of you, not a bright window behind.']
-}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const getJSON = (k, d) => { try { return JSON.parse(store.get(k)) ?? d } catch { return d } }
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-const days = () => { try { return JSON.parse(store.get('days') || '[]') } catch { return [] } }
+const days = () => getJSON('days', [])
 function streak() {
   const set = new Set(days()), d = new Date(); let n = 0
   if (!set.has(dayKey(d))) d.setDate(d.getDate() - 1)
   while (set.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1) }
   return n
 }
-let routine = ROUTINES.find(r => r.id === store.get('routine')) || ROUTINES[0]
 let voiceOn = store.get('voice') !== '0'
-
-// home
-$('pick').innerHTML = ROUTINES.map(r => `<label><input type="radio" name="r" id="r-${r.id}" value="${r.id}"><b>${r.name}</b><span class="small">${r.mins} min · ${r.steps.length} poses</span></label>`).join('')
-function showRoutine() {
-  $('r-' + routine.id).checked = true
-  $('steps').innerHTML = routine.steps.map((s, i) => `<li style="--i:${i}"><span>${s.name}<i>${s.sk}</i></span><span>${s.kind === 'reps' ? s.target + ' times' : s.target + ' sec'}</span></li>`).join('')
-  $('tips').innerHTML = TIPS[routine.id].map(t => `<li>${t}</li>`).join('')
-  const low = routine.id === 'floor', ph = $('ph')
-  ph.setAttribute('width', low ? 44 : 22); ph.setAttribute('height', low ? 22 : 36); ph.setAttribute('x', low ? 148 : 159); ph.setAttribute('y', low ? 214 : 208)
-  $('phl').textContent = low ? 'Phone, low' : 'Phone, waist high'
-}
 function showStat() {
-  const n = +store.get('n') || 0, s = streak(), el = $('stat')
+  const n = +store.get('n') || 0, k = streak(), el = $('stat')
   el.hidden = !n
-  el.textContent = `${n} session${n === 1 ? '' : 's'} done` + (s > 1 ? ` · ${s} day streak` : '')
+  el.textContent = `${n} session${n === 1 ? '' : 's'} done` + (k > 1 ? ` · ${k} day streak` : '')
 }
-showRoutine(); showStat()
-$('pick').addEventListener('change', e => { routine = ROUTINES.find(r => r.id === e.target.value); store.set('routine', routine.id); showRoutine() })
+
+// session library: built-in templates plus the person's own saved sessions
+const SCALES = [[0.7, 'Short'], [1, 'Normal'], [1.4, 'Long']]
+const PLACE = {
+  floor: 'Phone low and turned sideways, 2 to 3 m away, with the long side of your mat facing it.',
+  stand: 'Phone upright at waist height, 2 to 3 m away, facing you.',
+  mixed: 'This session has mat and standing parts. Set the phone for the first pose; the coach tells you when to move it.'
+}
+let customs = getJSON('custom', []).filter(c => c && Array.isArray(c.items))
+let filter = 'All', cur = null, scale = 1, routine = null, draft = null
+const isMine = d => String(d.id).startsWith('c-')
+const findDef = id => TEMPLATES.find(t => t.id === id) || customs.find(t => t.id === id)
+function focusOf(def) {
+  if (def.focus) return def.focus
+  const n = {}; for (const [id] of def.items) { const f = POSES[id]?.focus[0]; if (f) n[f] = (n[f] || 0) + 1 }
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'Full body'
+}
+const matches = (def, f) => f === 'All' || focusOf(def) === f || def.items.filter(([id]) => POSES[id]?.focus.includes(f)).length * 2 >= def.items.length
+function tcard(def, i) {
+  const r = buildRoutine(def)
+  return `<button class="tcard" data-id="${esc(def.id)}" style="--i:${i}"><span class="thumb">${figureSVG(def.cover || def.items[0]?.[0])}</span><b>${esc(def.name)}</b><span class="small">${r.mins} min · ${r.steps.length} steps</span><span class="tag">${esc(focusOf(def))}${def.level ? ' · ' + esc(def.level) : ''}</span></button>`
+}
+function showLib() {
+  $('chips').innerHTML = ['All', ...FOCUS].map(f => `<button class="chip${f === filter ? ' on' : ''}" data-f="${f}" aria-pressed="${f === filter}">${f}</button>`).join('')
+  $('lib').innerHTML = TEMPLATES.filter(t => matches(t, filter)).map(tcard).join('')
+  $('mine').innerHTML = customs.filter(t => matches(t, filter)).map(tcard).join('') + '<button class="tcard new" data-id="new"><span class="thumb plus">+</span><b>Build your own</b><span class="small">Pick the poses and times</span></button>'
+}
+const openSheet = id => $(id).classList.add('open')
+const closeSheets = () => document.querySelectorAll('.sheet.open').forEach(el => el.classList.remove('open'))
+document.addEventListener('click', e => { if (e.target.classList?.contains('sheet') || e.target.closest?.('[data-close]')) e.target.closest('.sheet').classList.remove('open') })
+function showDetail() {
+  routine = buildRoutine(cur, scale)
+  $('d-body').innerHTML = `<div class="band">${figureSVG(cur.cover || cur.items[0]?.[0])}</div>
+    <h2>${esc(cur.name)}</h2>
+    <p class="small meta">${routine.mins} min · ${routine.steps.length} steps · ${esc(focusOf(cur))}${cur.level ? ' · ' + esc(cur.level) : ''}</p>
+    ${cur.desc ? `<p>${esc(cur.desc)}</p>` : ''}
+    <div class="seg" role="radiogroup" aria-label="Length">${SCALES.map(([v, l]) => `<label><input type="radio" name="len" value="${v}"${v === scale ? ' checked' : ''}>${l}</label>`).join('')}</div>
+    <p class="small">${PLACE[routine.place]}</p>
+    <ol class="steps">${routine.steps.map((p, i) => `<li style="--i:${i}"><span class="thumb">${figureSVG(p.id, p.flip)}</span><span class="grow">${esc(p.name)}<i>${p.sk} · ${p.ready ? 'camera tracked' : 'timed'}</i></span><span class="amt">${p.target} ${p.kind === 'reps' ? 'times' : 'sec'}</span></li>`).join('')}</ol>
+    <div class="row"><button class="ghost" id="d-edit">Customise</button>${isMine(cur) ? '<button class="ghost" id="d-del">Delete</button>' : ''}</div>`
+  $('msg').textContent = ''; $('go-cam').disabled = $('go-voice').disabled = !routine.steps.length
+}
+function pick(id) {
+  if (id === 'new') return openBuilder(null)
+  cur = findDef(id); if (!cur) return
+  scale = 1; store.set('routine', id); showDetail(); $('d-body').scrollTop = 0; openSheet('sh-detail')
+}
+for (const id of ['lib', 'mine']) $(id).addEventListener('click', e => { const c = e.target.closest('.tcard'); if (c) pick(c.dataset.id) })
+$('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { filter = c.dataset.f; showLib() } })
+$('d-body').addEventListener('change', e => { if (e.target.name === 'len') { scale = +e.target.value; const y = $('d-body').scrollTop; showDetail(); $('d-body').scrollTop = y } })
+$('d-body').addEventListener('click', e => {
+  if (e.target.id === 'd-edit') openBuilder(cur)
+  if (e.target.id === 'd-del') {
+    if (e.target.dataset.sure) { customs = customs.filter(c => c.id !== cur.id); store.set('custom', JSON.stringify(customs)); closeSheets(); showLib() }
+    else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to delete' }
+  }
+})
+
+// builder: make or edit your own session
+const sideNote = (p, side) => !p.sided ? '' : side === 'a' ? 'one side' : side === 'b' ? 'other side' : 'both sides'
+function openBuilder(from) {
+  if (from) draft = {
+    id: isMine(from) ? from.id : null, name: isMine(from) ? from.name : from.name + ', my way',
+    items: from.items.filter(([id]) => POSES[id]).map(([id, t, side]) => {
+      const p = POSES[id], raw = (t ?? p.def) * scale, n = p.kind === 'reps' ? Math.max(3, Math.round(raw)) : Math.max(10, Math.round(raw / 5) * 5)
+      return side ? [id, n, side] : [id, n]
+    })
+  }
+  else draft = getJSON('draft', null) || { id: null, name: 'My session', items: [] }
+  $('b-name').value = draft.name; $('b-pick').hidden = true; showBuilder(); closeSheets(); openSheet('sh-build')
+}
+function showBuilder() {
+  store.set('draft', JSON.stringify(draft))
+  const r = buildRoutine(draft)
+  $('b-total').textContent = draft.items.length ? `${r.mins} min · ${r.steps.length} steps` : 'No poses yet. Add your first one below.'
+  $('b-list').innerHTML = draft.items.map(([id, t, side], i) => {
+    const p = POSES[id]; if (!p) return ''
+    return `<li data-i="${i}"><span class="thumb">${figureSVG(id, side === 'b')}</span><span class="grow">${p.name}<i>${[sideNote(p, side), p.ready ? 'camera tracked' : 'timed'].filter(Boolean).join(' · ')}</i></span>
+      <span class="stepper"><button class="ib" data-a="dec" aria-label="Less">−</button><b>${t} ${p.kind === 'reps' ? 'times' : 'sec'}</b><button class="ib" data-a="inc" aria-label="More">+</button></span>
+      <span class="ops"><button class="ib" data-a="up" aria-label="Move up">↑</button><button class="ib" data-a="down" aria-label="Move down">↓</button><button class="ib" data-a="del" aria-label="Remove">×</button></span></li>`
+  }).join('')
+  $('b-save').disabled = !draft.items.length
+}
+$('b-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return
+  const i = +b.closest('li').dataset.i, it = draft.items[i], p = POSES[it[0]], a = b.dataset.a, reps = p.kind === 'reps'
+  if (a === 'inc') it[1] = Math.min(reps ? 30 : 300, it[1] + (reps ? 1 : 5))
+  if (a === 'dec') it[1] = Math.max(reps ? 3 : 10, it[1] - (reps ? 1 : 5))
+  if (a === 'del') draft.items.splice(i, 1)
+  if (a === 'up' && i) draft.items.splice(i - 1, 0, draft.items.splice(i, 1)[0])
+  if (a === 'down' && i < draft.items.length - 1) draft.items.splice(i + 1, 0, draft.items.splice(i, 1)[0])
+  showBuilder()
+})
+$('b-name').addEventListener('input', e => { draft.name = e.target.value; store.set('draft', JSON.stringify(draft)) })
+$('b-add').onclick = () => {
+  const el = $('b-pick'); el.hidden = !el.hidden
+  if (!el.hidden) {
+    el.innerHTML = [['floor', 'On the mat'], ['stand', 'Standing']].map(([pos, title]) => `<h3>${title}</h3>` + Object.entries(POSES).filter(([, p]) => p.pos === pos).map(([id, p]) =>
+      `<button class="add" data-add="${id}"><span class="thumb">${figureSVG(id)}</span><span class="grow">${p.name}<i>${p.focus.join(', ')} · ${p.ready ? 'camera tracked' : 'timed'}</i></span><span class="ib" aria-hidden="true" style="display:grid;place-items:center">+</span></button>`).join('')).join('')
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
+$('b-pick').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) { const id = b.dataset.add; draft.items.push([id, POSES[id].def]); showBuilder(); again(b, 'in') } })
+$('b-save').onclick = () => {
+  if (!draft.items.length) return
+  const def = { id: draft.id || 'c-' + Date.now(), name: draft.name.trim() || 'My session', items: draft.items }
+  customs = [...customs.filter(c => c.id !== def.id), def]; store.set('custom', JSON.stringify(customs)); store.set('draft', 'null'); draft = null
+  filter = 'All'; showLib(); closeSheets(); cur = def; scale = 1; showDetail(); openSheet('sh-detail')
+}
+showLib(); showStat()
 
 // install as an app
 const top = (() => { try { return window.top === window } catch { return false } })()
@@ -315,9 +487,27 @@ addEventListener('appinstalled', () => { $('install').hidden = true })
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 if (top && ios && !navigator.standalone) { $('install').hidden = false; $('install-b').hidden = true; $('install-t').textContent = 'To install Sthira as an app: in Safari, tap Share, then Add to Home Screen.' }
 
-// sound: Claude's voice where the page is given it, else the browser's own; plus short tones you can hear from the mat
-let tts = null, ac = null, pick = null
-window.claude?.use?.('tts').then(t => { tts = t }).catch(() => {})
+// sound: the most natural voice the device offers (or Claude's voice where the page is given it), plus short tones you can hear from the mat
+const CLAUDE = ['buttery', 'airy', 'glassy', 'rounded'], RATES = { slow: [0.82, 0.85], normal: [0.95, 1], fast: [1.08, 1.15] }
+let tts = null, ac = null, vname = store.get('vname') || '', rate = RATES[store.get('rate')] ? store.get('rate') : 'normal', explain = ['always', 'first', 'never'].includes(store.get('explain')) ? store.get('explain') : 'first'
+const enVoices = () => { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) } catch { return [] } }
+function score(v) { // natural-sounding voices first, known robotic ones last
+  let n = /en[-_]IN/i.test(v.lang) ? 30 : /en[-_]GB/i.test(v.lang) ? 20 : 15
+  if (/natural|neural|premium|enhanced|online/i.test(v.name)) n += 50
+  if (/siri/i.test(v.name)) n += 30
+  if (/google/i.test(v.name)) n += 25
+  if (/compact|eloquence|espeak|pico|novelty|albert|zarvox|trinoids|bells|bubbles|whisper|bad news|good news|jester|organ|cellos|boing|bahh|wobble|superstar|fred|junior|ralph|kathy/i.test(v.name)) n -= 80
+  if (v.localService === false) n += 10
+  return n
+}
+const ranked = () => enVoices().sort((a, b) => score(b) - score(a))
+function fillVoices() {
+  const el = $('v-sel')
+  el.innerHTML = '<option value="">Automatic (best on this device)</option>' + (tts ? CLAUDE.map(c => `<option value="claude:${c}">Claude voice, ${c}</option>`).join('') : '') + ranked().map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')
+  el.value = vname; if (el.value !== vname) el.value = ''
+}
+window.claude?.use?.('tts').then(t => { tts = t; fillVoices() }).catch(() => {})
+try { speechSynthesis.addEventListener('voiceschanged', fillVoices) } catch {}
 function unlock() { // must run inside the tap, or iPhone stays silent
   try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume() } catch {}
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u) } catch {}
@@ -325,27 +515,36 @@ function unlock() { // must run inside the tap, or iPhone stays silent
 function tone(f, at = 0, d = 0.1) {
   if (!voiceOn || !ac) return
   try {
-    const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + at
+    const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at
     o.frequency.value = f; o.connect(g); g.connect(ac.destination)
-    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.25, s + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, s + d)
-    o.start(s); o.stop(s + d + 0.03)
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d)
+    o.start(t0); o.stop(t0 + d + 0.03)
   } catch {}
 }
 function webSay(text) {
   try {
-    const vs = speechSynthesis.getVoices()
-    pick ||= vs.find(v => v.lang === 'en-IN') || vs.find(v => v.lang?.startsWith('en')) || null
-    const u = new SpeechSynthesisUtterance(text); u.lang = pick?.lang || 'en-IN'; if (pick) u.voice = pick; u.rate = 0.95
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel()
-    speechSynthesis.speak(u)
+    const v = enVoices().find(v => v.name === vname) || ranked()[0]
+    // one sentence per utterance: more natural pauses, and long passages no longer get cut off
+    const go = () => { for (const part of text.match(/[^.!?]+[.!?]*/g) || [text]) { const u = new SpeechSynthesisUtterance(part.trim()); if (v) { u.voice = v; u.lang = v.lang } else u.lang = 'en-IN'; u.rate = RATES[rate][0]; speechSynthesis.speak(u) } }
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 60) } else go()
   } catch {}
 }
 function say(text) {
   if (!voiceOn) return
-  if (!tts) return webSay(text)
-  tts.speak(text).catch(e => { if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) { tts = null; webSay(text) } })
+  const cl = vname.startsWith('claude:') ? vname.slice(7) : null
+  if (!tts || (vname && !cl)) return webSay(text)
+  tts.speak(text, { rate: RATES[rate][1], ...(cl ? { voice: cl } : {}) }).catch(e => { if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) { tts = null; fillVoices(); webSay(text) } })
 }
 function hush() { try { tts?.stop() } catch {} try { speechSynthesis.cancel() } catch {} }
+const seg = (id, name, opts, val) => { $(id).innerHTML = opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}>${l}</label>`).join('') }
+seg('rate', 'rate', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], rate)
+seg('explain', 'explain', [['always', 'Every time'], ['first', 'First time'], ['never', 'Never']], explain)
+fillVoices()
+$('gear').onclick = () => { fillVoices(); openSheet('sh-set') }
+$('v-sel').onchange = e => { vname = e.target.value; store.set('vname', vname) }
+$('rate').onchange = e => { rate = e.target.value; store.set('rate', rate) }
+$('explain').onchange = e => { explain = e.target.value; store.set('explain', explain) }
+$('v-test').onclick = () => { unlock(); const was = voiceOn; voiceOn = true; say('This is how I will guide you. Breathe in, and slowly out.'); voiceOn = was }
 
 // session
 const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d'), vid = $('vid'), C = 339.3
@@ -414,7 +613,7 @@ let refKey = '', refAt = 0, refRaf = 0, introAt = 0
 function drawRef() {
   refRaf = requestAnimationFrame(drawRef)
   if (!sess || sess.done) return
-  const key = sess.e ? sess.e.name : 'frame:' + sess.frame, fig = FIGS[key]
+  const id = sess.e ? sess.e.id : 'frame:' + sess.frame, flip = !!sess.e?.flip, key = id + (flip ? '*' : ''), fig = FIGS[id]
   if (key !== refKey) {
     refKey = key; refAt = performance.now(); $('ref').hidden = !fig
     if (fig) {
@@ -432,7 +631,7 @@ function drawRef() {
     if (sess.e?.kind === 'reps') t = 0.5 - 0.5 * Math.cos(2 * Math.PI * ms / (sess.e.pace || 8000))
     else { const c = ms % 5200; t = c < 700 ? 0 : c < 1900 ? (c - 700) / 1200 : c < 4600 ? 1 : 1 - (c - 4600) / 600; t = t * t * (3 - 2 * t) }
   }
-  const f = figureAt(fig, t)
+  const f = figureAt(fig, t, flip)
   for (const pre of P.intro ? ['rf-', 'in-'] : ['rf-']) {
     $(pre + 'far').style.opacity = f.side ? 0.5 : 1; $(pre + 'far').setAttribute('d', f.far); $(pre + 'near').setAttribute('d', f.near); $(pre + 'spine').setAttribute('d', f.spine)
     $(pre + 'head').setAttribute('cx', f.head[0]); $(pre + 'head').setAttribute('cy', f.head[1])
@@ -445,7 +644,7 @@ function paint() {
   if (P.kind !== kind) { P.kind = kind; stage.dataset.kind = kind }
   if (P.i !== v.i || P.kindCard !== kind) { // new step: title card and progress segments
     P.i = v.i; P.kindCard = kind
-    if (!sess.done && kind === 'frame') {
+    if (!sess.done && (kind === 'frame' || !v.introUntil)) {
       $('card-n').textContent = kind === 'frame' ? 'Camera check' : `Step ${v.i + 1} of ${v.n}`
       $('card-t').textContent = kind === 'frame' ? 'Fit your whole body in the frame' : v.name
       $('card-s').textContent = kind === 'frame' ? '' : v.sk
@@ -501,6 +700,7 @@ function finish() {
 }
 async function begin(cam) {
   unlock()
+  if (!routine?.steps.length) return
   const msg = $('msg'); msg.textContent = ''
   if (cam) {
     try { await openCamera() } catch (e) {
@@ -514,7 +714,7 @@ async function begin(cam) {
   $('segs').innerHTML = routine.steps.map(() => '<i><b></b></i>').join('')
   $('flip').hidden = !cam; cv.hidden = !cam; $('blind').hidden = cam; $('load').textContent = ''
   stage.classList.toggle('novid', !cam); $('ref').classList.remove('big'); refKey = ''
-  sess = new Session(routine, { say, blind: !cam })
+  sess = new Session(routine, { say, blind: !cam, explain }); closeSheets()
   cancelAnimationFrame(refRaf); refRaf = requestAnimationFrame(drawRef)
   document.body.classList.add('on')
   try { lock = await navigator.wakeLock?.request('screen') } catch {}
@@ -522,7 +722,7 @@ async function begin(cam) {
     note = 'Getting the camera ready.'; say(note); paint(); raf = requestAnimationFrame(frame)
     try { await loadPose() } catch (e) {
       $('load').textContent = 'The pose tracker could not load, so this session is voice only.'
-      sess = new Session(routine, { say, blind: true })
+      sess = new Session(routine, { say, blind: true, explain })
       cv.hidden = true; $('blind').hidden = false; $('flip').hidden = true; stage.classList.add('novid'); pose = { detectForVideo: () => ({}) }
     }
     if (!sess) return
