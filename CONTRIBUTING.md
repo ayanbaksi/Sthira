@@ -19,7 +19,7 @@ Open http://localhost:8000. The camera needs `localhost` or `https`.
 - `test/`: tests with simulated bodies. Run them with `node --test test/*.test.mjs` (Node 22 or newer).
 - `figures.js`: the stick figure for each pose, keyed by the same id as in `POSES`.
 - `index.html`: the page, camera, drawing, voice and all UI.
-- `sw.js`: the offline cache. Bump the `CACHE` name when you change any file, or installed apps keep the old version.
+- `sw.js`: the offline cache. The deploy stamps its `CACHE` name with the commit, so installed apps pick up each new version.
 
 ## The most useful help
 
@@ -36,7 +36,7 @@ Open http://localhost:8000. The camera needs `localhost` or `https`.
 - No tracking, analytics or uploads. Video must stay on the device.
 - No frameworks or build tools. Plain HTML, CSS and JavaScript modules.
 - Check your change in a phone-sized window, in portrait and landscape, and in voice-only mode.
-- Deploys: the live site is served from the `gh-pages` branch, which maintainers update from `main`.
+- Deploys: every push to `main` runs the tests and publishes to the `gh-pages` branch, which serves the live site.
 
 ## Pull requests
 
