@@ -301,6 +301,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     <div class="row" style="margin-top:6px"><button class="ghost" id="v-test">Test voice</button></div>
     <span class="f" id="exp-l">Explain each pose before it starts</span>
     <div class="seg" id="explain" role="radiogroup" aria-labelledby="exp-l"></div>
+    <span class="f" id="hum-l">Steady Sound</span>
+    <div class="seg" id="hum" role="radiogroup" aria-labelledby="hum-l"></div>
+    <p class="small" style="margin:8px 0 0">With the camera on, a soft hum plays in tree, warrior two, chair and plank. It drifts out of tune when you wobble and settles as you become still.</p>
   </div>
 </div></div>
 
@@ -338,6 +341,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     <div class="tick"><i style="--a:0deg"></i><i style="--a:45deg"></i><i style="--a:90deg"></i><i style="--a:135deg"></i><i style="--a:180deg"></i><i style="--a:225deg"></i><i style="--a:270deg"></i><i style="--a:315deg"></i><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M30 52l14 14 27-30"/></svg></div>
     <b>Session done</b>
     <p>Take a moment before you get up.</p>
+    <p id="st-still" hidden></p>
     <div id="stats"><div><strong id="st-min"></strong><span>minutes</span></div><div><strong id="st-n"></strong><span>sessions</span></div><div><strong id="st-streak"></strong><span>day streak</span></div></div>
     <button id="fin-b">Done</button>
   </div>
@@ -346,6 +350,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 
 <script type="module">
 import { POSES, TEMPLATES, FOCUS, buildRoutine, Session, features } from './coach.js'
+import { Drone } from './steady.js'
 import { FIGS, figureAt, figureSVG } from './figures.js'
 {
 const $ = id => document.getElementById(id)
@@ -489,7 +494,7 @@ if (top && ios && !navigator.standalone) { $('install').hidden = false; $('insta
 
 // sound: the most natural voice the device offers (or Claude's voice where the page is given it), plus short tones you can hear from the mat
 const CLAUDE = ['buttery', 'airy', 'glassy', 'rounded'], RATES = { slow: [0.82, 0.85], normal: [0.95, 1], fast: [1.08, 1.15] }
-let tts = null, ac = null, vname = store.get('vname') || '', rate = RATES[store.get('rate')] ? store.get('rate') : 'normal', explain = ['always', 'first', 'never'].includes(store.get('explain')) ? store.get('explain') : 'first'
+let tts = null, ac = null, drone = null, hum = store.get('hum') !== '0', vname = store.get('vname') || '', rate = RATES[store.get('rate')] ? store.get('rate') : 'normal', explain = ['always', 'first', 'never'].includes(store.get('explain')) ? store.get('explain') : 'first'
 const enVoices = () => { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) } catch { return [] } }
 function score(v) { // natural-sounding voices first, known robotic ones last
   let n = /en[-_]IN/i.test(v.lang) ? 30 : /en[-_]GB/i.test(v.lang) ? 20 : 15
@@ -521,6 +526,14 @@ function tone(f, at = 0, d = 0.1) {
     o.start(t0); o.stop(t0 + d + 0.03)
   } catch {}
 }
+// Steady Sound: null is silence. Called on every frame, so it only passes on real changes.
+let humKey = 'off'
+function setHum(level, duck) {
+  if (!hum || !voiceOn || !ac) level = null
+  const key = level == null ? 'off' : Math.round(level * 50) + (duck ? 'd' : '')
+  if (key === humKey) return
+  try { if (level != null) drone ||= new Drone(ac); drone?.set(level, duck); humKey = key } catch {}
+}
 function webSay(text) {
   try {
     const v = enVoices().find(v => v.name === vname) || ranked()[0]
@@ -539,11 +552,13 @@ function hush() { try { tts?.stop() } catch {} try { speechSynthesis.cancel() } 
 const seg = (id, name, opts, val) => { $(id).innerHTML = opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}>${l}</label>`).join('') }
 seg('rate', 'rate', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], rate)
 seg('explain', 'explain', [['always', 'Every time'], ['first', 'First time'], ['never', 'Never']], explain)
+seg('hum', 'hum', [['1', 'On'], ['0', 'Off']], hum ? '1' : '0')
 fillVoices()
 $('gear').onclick = () => { fillVoices(); openSheet('sh-set') }
 $('v-sel').onchange = e => { vname = e.target.value; store.set('vname', vname) }
 $('rate').onchange = e => { rate = e.target.value; store.set('rate', rate) }
 $('explain').onchange = e => { explain = e.target.value; store.set('explain', explain) }
+$('hum').onchange = e => { hum = e.target.value === '1'; store.set('hum', e.target.value) }
 $('v-test').onclick = () => { unlock(); const was = voiceOn; voiceOn = true; say('This is how I will guide you. Breathe in, and slowly out.'); voiceOn = was }
 
 // session
@@ -675,11 +690,12 @@ function paint() {
     if (v.state === 'done') { tone(660); tone(880, 0.14); tone(1320, 0.28, 0.4) }
     P.state = v.state
   }
+  setHum(paused || sess.done ? null : v.level, now < sess.quiet)
   const ok = !!v.ok && !paused
   if (P.ok !== ok) { P.ok = ok; stage.classList.toggle('ok', ok) }
   const breath = !!(sess.e?.breath && v.state === 'active' && !paused)
   if (P.breath !== breath) { P.breath = breath; stage.classList.toggle('breath', breath) }
-  put($('chip'), 'chip', paused ? 'Paused' : sess.done ? 'Done' : !cam ? 'Voice only' : !pose ? 'Loading' : v.blind && kind !== 'frame' ? 'Timing this one' : v.ok ? 'Tracking you' : feat?.seen ? 'Watching' : 'Looking for you')
+  put($('chip'), 'chip', paused ? 'Paused' : sess.done ? 'Done' : !cam ? 'Voice only' : !pose ? 'Loading' : v.blind && kind !== 'frame' ? 'Timing this one' : v.level != null && sess.steady.still ? 'Steady' : v.ok ? 'Tracking you' : feat?.seen ? 'Watching' : 'Looking for you')
   const how = sess.e?.how || '', cue = sess.cue || note
   if (!cam) put($('blind'), 'blind', sess.done ? '' : how)
   if (put($('cue'), 'cue', sess.done ? '' : !cam && how && cue.includes(how) ? '' : cue)) { $('cue').classList.toggle('long', P.cue.length > 110); again($('cue'), 'in') }
@@ -696,6 +712,9 @@ function finish() {
   const d = days(), t = dayKey(new Date()); if (!d.includes(t)) { d.push(t); store.set('days', JSON.stringify(d.slice(-400))) }
   $('st-min').textContent = Math.max(1, Math.round((performance.now() - startedAt) / 60000))
   $('st-n').textContent = n; $('st-streak').textContent = streak()
+  const best = sess.stillest, secs = Math.floor(best?.secs || 0)
+  $('st-still').hidden = !secs
+  if (secs) $('st-still').textContent = `Longest still stretch: ${secs} second${secs === 1 ? '' : 's'}, in ${best.name.toLowerCase()}.`
   paint()
 }
 async function begin(cam) {
@@ -714,7 +733,7 @@ async function begin(cam) {
   $('segs').innerHTML = routine.steps.map(() => '<i><b></b></i>').join('')
   $('flip').hidden = !cam; cv.hidden = !cam; $('blind').hidden = cam; $('load').textContent = ''
   stage.classList.toggle('novid', !cam); $('ref').classList.remove('big'); refKey = ''
-  sess = new Session(routine, { say, blind: !cam, explain }); closeSheets()
+  sess = new Session(routine, { say, blind: !cam, explain, steadySound: hum && voiceOn }); closeSheets()
   cancelAnimationFrame(refRaf); refRaf = requestAnimationFrame(drawRef)
   document.body.classList.add('on')
   try { lock = await navigator.wakeLock?.request('screen') } catch {}
@@ -733,7 +752,7 @@ async function begin(cam) {
   }
 }
 function stop() {
-  cancelAnimationFrame(raf); cancelAnimationFrame(refRaf); clearInterval(timer); hush()
+  cancelAnimationFrame(raf); cancelAnimationFrame(refRaf); clearInterval(timer); hush(); setHum(null)
   stream?.getTracks().forEach(t => t.stop()); stream = null; vid.srcObject = null
   try { lock?.release() } catch {} lock = null
   if (pose && !pose.detectForVideo.length) pose = null
@@ -760,7 +779,7 @@ function showVoice() {
 $('voice').onclick = () => { voiceOn = !voiceOn; store.set('voice', voiceOn ? '1' : '0'); if (!voiceOn) hush(); else unlock(); showVoice() }
 showVoice()
 $('flip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera() } catch { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera() } catch {} } }
-document.addEventListener('visibilitychange', async () => { if (!document.hidden && sess) { try { lock = await navigator.wakeLock?.request('screen') } catch {} } })
+document.addEventListener('visibilitychange', async () => { if (document.hidden) setHum(null); if (!document.hidden && sess) { try { lock = await navigator.wakeLock?.request('screen') } catch {} } })
 }
 </script>
 </body>
