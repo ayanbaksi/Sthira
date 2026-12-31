@@ -1,10 +1,43 @@
+<div align="center">
+
+<img src="icons/icon-192.png" width="96" alt="Sthira icon">
+
 # Sthira
 
-Sthira (Sanskrit for "steady") is a beginner yoga coach that runs in the browser. It watches your pose through the camera, counts reps and holds, and corrects you by voice.
+**Your steady yoga coach, in the browser.**
 
-**Try it:** https://sush0408.github.io/Sthira/
+Sthira (Sanskrit for "steady") watches your pose through the camera, counts reps and holds, and guides you by voice. No account, no server, nothing leaves your device.
 
-**Title sponsor:** [Moveboard](https://moveboard.in) · **Built by** [Wityliti](https://wityliti.io)
+<a href="https://sush0408.github.io/Sthira/"><img src="https://img.shields.io/badge/Try%20it%20live-f6b21b?style=for-the-badge&logoColor=2a1808&labelColor=2a1808" alt="Try it live"></a>
+
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2a1808" alt="MIT licence"></a>
+<img src="https://img.shields.io/badge/PWA-installable%2C%20offline-a80f4a" alt="Installable PWA, works offline">
+<img src="https://img.shields.io/badge/privacy-on--device-2a1808" alt="Runs on-device">
+<a href="https://github.com/sush0408/Sthira/labels/good%20first%20issue"><img src="https://img.shields.io/github/issues/sush0408/Sthira/good%20first%20issue?color=f6b21b&label=good%20first%20issues" alt="Good first issues"></a>
+
+<br>
+
+<a href="https://sush0408.github.io/Sthira/"><img src="docs/screenshots.png" alt="Sthira on a phone: the session library, a session page, the animated pose explanation and a pose in progress" width="880"></a>
+
+<br><br>
+
+<table>
+  <tr>
+    <td align="center" width="440">
+      <sub>TITLE SPONSOR</sub><br><br>
+      <a href="https://moveboard.in"><img src="assets/moveboard.jpg" alt="Moveboard" height="64"></a>
+    </td>
+    <td align="center" width="440">
+      <sub>BUILT BY</sub><br><br>
+      <a href="https://wityliti.io"><img src="assets/wityliti.png" alt="Wityliti" height="64"></a><br>
+      <a href="https://wityliti.io"><b>Wityliti</b></a>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+## What it does
 
 - No server and no account. Pose tracking runs on your device, and video never leaves it.
 - Works in Chrome and Safari on phone, iPad and laptop.
@@ -74,12 +107,13 @@ Useful help: testing with real bodies and reporting where it miscounts, tuning t
 <table>
   <tr>
     <td align="center" width="50%">
-      <sub>TITLE SPONSOR</sub><br>
-      <a href="https://moveboard.in"><b>Moveboard</b></a><br>
-      Home wall bars for training at home. Moveboard backs Sthira so that anyone can practise for free.
+      <sub>TITLE SPONSOR</sub><br><br>
+      <a href="https://moveboard.in"><img src="assets/moveboard.jpg" alt="Moveboard" height="72"></a><br><br>
+      Home wall bars for training at home.<br>Moveboard backs Sthira so that anyone can practise for free.
     </td>
     <td align="center" width="50%">
-      <sub>BUILT BY</sub><br>
+      <sub>BUILT BY</sub><br><br>
+      <a href="https://wityliti.io"><img src="assets/wityliti.png" alt="Wityliti" height="72"></a><br>
       <a href="https://wityliti.io"><b>Wityliti</b></a><br>
       Sthira is designed, built and maintained by the team at Wityliti.
     </td>

@@ -9,3 +9,7 @@ These files are redistributed unmodified from Google's MediaPipe and are license
 
 Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
 MediaPipe: https://github.com/google-ai-edge/mediapipe
+
+## Logos
+
+The Moveboard and Wityliti logos in `assets/` are trademarks of their owners. They are shown to credit the sponsor and the builder and are not covered by the MIT licence.
