@@ -156,6 +156,24 @@ export const POSES = {
     how: 'Step one foot forward between your hands and lower your back knee to the mat. Lift your chest and reach your arms up.',
     how2: 'Switch legs: other foot forward, back knee down.'
   },
+  pigeon: {
+    name: 'Pigeon', sk: 'Eka Pada Rajakapotasana', kind: 'hold', def: 30, pos: 'floor', focus: ['Hips & legs'], sided: true,
+    how: 'From hands and knees, slide one knee forward behind your wrist and stretch the other leg straight back. Keep your hips level and your chest lifted, or fold forward to rest.',
+    how2: 'Come back to hands and knees and switch legs.'
+  },
+  threadneedle: {
+    name: 'Thread the needle', sk: 'Parsva Balasana', kind: 'hold', def: 20, pos: 'floor', focus: ['Shoulders & neck', 'Back & belly'], sided: true,
+    how: 'From hands and knees, slide one arm under your chest, palm up, and rest that shoulder and your ear on the mat. Keep your hips over your knees.',
+    how2: 'Come back up and thread the other arm through.'
+  },
+  locust: {
+    name: 'Locust', sk: 'Shalabhasana', kind: 'hold', def: 15, pos: 'floor', focus: ['Back & belly', 'Core & strength'],
+    how: 'Lie on your front with your arms by your sides. Breathe in and lift your chest, arms and legs a little off the mat. Keep your neck long and look down.'
+  },
+  boat: {
+    name: 'Boat', sk: 'Navasana', kind: 'hold', def: 15, pos: 'floor', focus: ['Core & strength'],
+    how: 'Sit with your knees bent. Lean back a little, lift your feet and reach your arms forward. Keep your chest lifted. Keep your knees bent if straight legs strain your back.'
+  },
   rest: {
     name: 'Rest', sk: 'Shavasana', kind: 'hold', def: 120, pos: 'floor', focus: ['Calm'], breath: true,
     how: 'Lie flat on your back, arms relaxed, eyes closed. Breathe slowly. I will tell you when the time is up.'
@@ -215,6 +233,15 @@ export const POSES = {
     sideOf: kneeSide, swap: 'Switch to the other leg.',
     fix: f => Math.max(f.kneeL, f.kneeR) <= 155 ? 'Straighten your standing leg.' : 'Lift one foot onto your calf or inner thigh.'
   },
+  triangle: {
+    name: 'Triangle', sk: 'Trikonasana', kind: 'hold', def: 20, pos: 'stand', focus: ['Hips & legs', 'Full body'], sided: true,
+    how: 'Step your feet wide apart and turn one foot out. Reach that arm forward, then lower the hand to your shin and lift the other arm straight up. Keep both legs straight.',
+    how2: 'Come up slowly, turn the other foot out and reach to that side.'
+  },
+  garland: {
+    name: 'Garland squat', sk: 'Malasana', kind: 'hold', def: 20, pos: 'stand', focus: ['Hips & legs'],
+    how: 'Stand with your feet a little wider than your hips, toes turned out. Squat down low, bring your palms together and press your elbows gently against your knees. Put a folded towel under your heels if they lift.'
+  },
   sidestretch: {
     name: 'Side stretch', sk: 'Parsva Urdhva Hastasana', kind: 'hold', def: 15, pos: 'stand', focus: ['Shoulders & neck', 'Full body'], sided: true,
     how: 'Stand tall and reach both arms up. Hold one wrist and lean gently to that side, keeping both feet grounded.',
@@ -256,6 +283,12 @@ export const TEMPLATES = [
   { id: 'hips', name: 'Hips and legs', focus: 'Hips & legs', level: 'Some practice', cover: 'lunge',
     desc: 'Strengthen the legs standing, then open the hips and hamstrings on the mat.',
     items: [['squat', 8], ['warrior2', 20], ['lunge', 20], ['butterfly', 40], ['seatedfold', 30], ['rest', 60]] },
+  { id: 'deephips', name: 'Deep hip opener', focus: 'Hips & legs', level: 'Some practice', cover: 'pigeon',
+    desc: 'Longer holds for tight hips after a day of sitting. Ease in and never force a stretch.',
+    items: [['catcow', 6], ['garland', 20], ['lunge', 20], ['pigeon', 30], ['butterfly', 40], ['seatedfold', 30], ['rest', 60]] },
+  { id: 'backcare', name: 'Back and shoulders', focus: 'Back & belly', level: 'Beginner', cover: 'threadneedle',
+    desc: 'Gentle strength and release for the back and shoulders, all on the mat.',
+    items: [['catcow', 8], ['threadneedle', 20], ['locust', 15], ['cobra', 15], ['child', 30], ['twist', 25], ['rest', 60]] },
   { id: 'balance', name: 'Balance and focus', focus: 'Balance', level: 'Some practice', cover: 'tree',
     desc: 'Steady standing poses that train balance and attention. Stand near a wall if you wobble.',
     items: [['reach', 20], ['tree', 20], ['warrior2', 20], ['chair', 20], ['breath', 40]] },

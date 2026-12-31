@@ -41,8 +41,8 @@ Sthira (Sanskrit for "steady") watches your pose through the camera, counts reps
 
 - No server and no account. Pose tracking runs on your device, and video never leaves it.
 - Works in Chrome and Safari on phone, iPad and laptop.
-- A session library of 10 templates, filtered by focus: full body, back and belly, core and strength, hips and legs, balance, shoulders and neck, calm. Each can run short, normal or long.
-- A builder for your own sessions: pick from 22 poses, set reps or seconds, reorder, save.
+- A session library of 12 templates, filtered by focus: full body, back and belly, core and strength, hips and legs, balance, shoulders and neck, calm. Each can run short, normal or long.
+- A builder for your own sessions: pick from 28 poses, set reps or seconds, reorder, save.
 - Voice settings: choose the most natural voice on your device, the speed, and how often poses are explained.
 - Before each pose, a full-screen explanation with a moving figure shows how to do it. "Start now" skips it.
 - A small moving reference figure on the camera screen shows each pose. Tap it to enlarge.
