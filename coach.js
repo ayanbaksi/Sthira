@@ -1,7 +1,7 @@
 // Pose maths, the routines and the session engine. No DOM in here, so it also runs under node for tests.
 // Landmarks are MediaPipe Pose: 0 nose, 11/12 shoulders, 13/14 elbows, 15/16 wrists, 23/24 hips, 25/26 knees, 27/28 ankles (left is odd).
 
-import { Steadiness } from './steady.js'
+import { Steadiness, Sides } from './steady.js'
 
 const sub = (a, b) => [a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0)]
 const len = v => Math.hypot(v[0], v[1], v[2])
@@ -80,7 +80,8 @@ const SEE_FLOOR = 'Come onto your mat, side-on to the camera.'
 
 // Every pose the coach knows. kind: 'hold' (seconds) or 'reps' (count). def: default target.
 // pos: 'floor' or 'stand', for phone placement. A pose with `ready` is tracked by the camera; one without is timed.
-// sided poses run twice, once per side. steady: the hold is measured for stillness and plays the Steady Sound.
+// sided poses run twice, once per side. sideOf tells the sides apart; sides gives each its name for the left and right comparison.
+// steady: the hold is measured for stillness and plays the Steady Sound.
 export const POSES = {
   catcow: {
     name: 'Cat-cow', sk: 'Marjaryasana-Bitilasana', kind: 'reps', def: 8, pos: 'floor', focus: ['Back & belly'],
@@ -112,6 +113,7 @@ export const POSES = {
     how2: 'Bring your knees back to the middle, then drop them to the other side.',
     ready: floor, setupCue: 'Lie on your back with your knees bent.',
     inPose: f => floor(f) && f.knee < 150 && Math.abs(f.lateral) > 0.07, sideOf: f => Math.sign(f.lateral),
+    sides: { '-1': ['left', 'with your knees to the left'], 1: ['right', 'with your knees to the right'] },
     fix: () => 'Let both knees drop to one side.', swap: 'Bring your knees across to the other side.'
   },
   child: {
@@ -200,6 +202,7 @@ export const POSES = {
     ready: f => f.tilt < 35 && f.feet, setupCue: SEE_STAND,
     inPose: f => { const b = Math.min(f.kneeL, f.kneeR), s = Math.max(f.kneeL, f.kneeR); return f.feet && f.stance > 0.55 && b < 150 && b > 90 && s > 150 && f.armDrop < 0.18 },
     sideOf: kneeSide, swap: 'Turn and bend the other knee.',
+    sides: { l: ['left', 'with your left knee bent'], r: ['right', 'with your right knee bent'] },
     fix: f => {
       const b = Math.min(f.kneeL, f.kneeR), s = Math.max(f.kneeL, f.kneeR)
       return !(f.stance > 0.55) ? 'Step your feet wider apart.' : b >= 150 ? 'Bend your front knee.' : b <= 90 ? 'Not so deep. Ease out of the bend.'
@@ -213,6 +216,7 @@ export const POSES = {
     ready: stand, setupCue: SEE_STAND,
     inPose: f => f.tilt < 25 && Math.min(f.kneeL, f.kneeR) < 130 && Math.max(f.kneeL, f.kneeR) > 155,
     sideOf: kneeSide, swap: 'Switch to the other leg.',
+    sides: { l: ['right', 'on your right leg'], r: ['left', 'on your left leg'] }, // named for the standing leg, not the bent one
     fix: f => Math.max(f.kneeL, f.kneeR) <= 155 ? 'Straighten your standing leg.' : 'Lift one foot onto your calf or inner thigh.'
   },
   sidestretch: {
@@ -304,8 +308,16 @@ const PRAISE = ['Well done.', 'Nicely done.', 'Good work.']
 export class Session {
   constructor(routine, { say, blind = false, explain = 'first', steadySound = false }) {
     this.steps = routine.steps; this.frame = routine.frame; this.setup = routine.setup; this.say = say; this.blindAll = blind; this.explain = explain; this.steadySound = steadySound
-    this.steady = new Steadiness(); this.stillest = null // { secs, name } of the longest still stretch
+    this.steady = new Steadiness(); this.sides = new Sides(); this.stillest = null // { secs, name } of the longest still stretch
     this.mem = {}; this.sm = {}; this.told = {}; this.quiet = 0; this.done = false; this.i = -1; this.ok = false
+  }
+  // Left against right for every pose held long enough on both sides, biggest difference first.
+  get balance() {
+    return Object.keys(this.sides.poses).map(id => {
+      const c = this.sides.compare(id); if (!c) return null
+      const say = Object.values(POSES[id].sides).find(([side]) => side === c.steadier)?.[1]
+      return { id, name: POSES[id].name, ...c, text: say ? 'steadier ' + say : 'about the same on both sides' }
+    }).filter(Boolean).sort((a, b) => !!b.steadier - !!a.steadier || Math.abs(b.left - b.right) - Math.abs(a.left - a.right))
   }
   speak(text, now) { this.cue = text; this.say(text); this.quiet = now + 600 + text.split(/\s+/).length * 400 }
   start(now) {
@@ -336,7 +348,8 @@ export class Session {
   goto(i, now, lead = '') {
     if (i >= this.steps.length) {
       this.done = true; this.state = 'done'
-      this.speak('That is your session. Well done. Take a moment before you get up.', now); return
+      const b = this.balance[0]
+      this.speak('That is your session. Well done. Take a moment before you get up.' + (b ? ` In ${b.name.toLowerCase()}, you were ${b.text}.` : ''), now); return
     }
     const e = this.e = this.steps[i], prev = this.steps[i - 1]
     Object.assign(this, {
@@ -445,9 +458,11 @@ export class Session {
       if (ok) { this.lastOk = now; this.badSince = 0 } else this.badSince ||= now
       run = ok || (this.lastOk && now - this.lastOk < 700)
       this.ok = run
-      if (e.steady) {
-        this.level = this.steady.push(now, run ? f.body : null)
-        if (this.steady.best > (this.stillest?.secs || 0)) this.stillest = { secs: this.steady.best, name: POSES[e.id].name }
+      if (e.steady || e.sides) {
+        const level = this.steady.push(now, run ? f.body : null), sway = this.steady.settled
+        if (e.steady) this.level = level
+        if (ok && e.sides && sway != null) this.sides.add(e.id, e.sides[e.sideOf(f)][0], sway, dt / 1000)
+        if (e.steady && this.steady.best > (this.stillest?.secs || 0)) this.stillest = { secs: this.steady.best, name: POSES[e.id].name }
       }
       if (ok && !this.said.good && now > this.quiet) { this.said.good = 1; this.speak('Good. Hold it there and breathe.', now) }
       if (!ok && now - this.badSince > 30000) return this.goBlind(now, 'I will time this one for you. Do what feels comfortable.')

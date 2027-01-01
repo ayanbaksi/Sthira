@@ -13,6 +13,7 @@ Sthira (Sanskrit for "steady") is a beginner yoga coach that runs in the browser
 - A small moving reference figure on the camera screen shows each pose. Tap it to enlarge.
 - A camera check at the start tells you aloud how to move the phone or mat until it sees you head to feet.
 - Steady Sound: in tree, warrior two, chair and plank, a soft hum drifts out of tune when you wobble and settles as you become still, so you can hear your balance without looking. Turn it off in settings.
+- Left and right: after tree, warrior two or a lying twist with the camera on, the finish screen compares how much you swayed on each side, and the coach tells you which side was steadier.
 - If it can't see a pose clearly, it times that step instead of getting stuck. A voice-only mode works with no camera.
 
 ## Install as an app
@@ -54,7 +55,7 @@ Run the tests with `node --test test/*.test.mjs` (Node 22 or newer).
 - `figures.js`: the reference stick figure for each step, shown on the camera screen.
 - `manifest.webmanifest`, `sw.js`, `icons/`: the installable app shell and offline cache.
 - `coach.js`: joint-angle maths, the routines and the session engine. It has no DOM code, so it can be tested under Node.
-- `steady.js`: the steadiness measure (sway of the shoulders and hips) and the Steady Sound drone. Add `steady: true` to a hold pose to use it.
+- `steady.js`: the steadiness measure (sway of the shoulders and hips) and the Steady Sound drone. Add `steady: true` to a hold pose to use it. It also compares left with right for poses that have `sides`.
 - `vendor/` and `model/`: MediaPipe Pose Landmarker (see `NOTICE.md`).
 
 `POSES` in `coach.js` holds every pose: `reps` poses give a signal that swings (such as hip angle in bridge), `hold` poses give an `inPose` test and a spoken `fix`. A pose without a `ready` test is timed instead of tracked. `TEMPLATES` lists the sessions as `[pose, target]` items. To add a pose, add an entry to `POSES` and a figure with the same id to `figures.js`.
