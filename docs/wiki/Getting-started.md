@@ -28,8 +28,8 @@ It then opens full screen and works offline after the first load.
 
 | Problem | Try |
 |---|---|
-| No sound | Gear > Test voice. Check the Sound button is not on Muted, raise media volume, turn off silent mode, or pick another voice. |
-| Voice sounds robotic | Gear > Voice, and try the others. On iPhone, download an Enhanced or Premium voice in Settings > Accessibility > Spoken Content. |
+| No sound | Settings > Test voice. Check the Sound button is not on Muted, raise media volume, turn off silent mode, or pick another voice. |
+| Voice sounds robotic | Settings > Voice, and try the others. On iPhone, download an Enhanced or Premium voice in Settings > Accessibility > Spoken Content. |
 | Camera will not start | Allow camera access for the site. Inside other apps' built-in browsers the camera is often blocked: open the link in Chrome or Safari. |
 | "I cannot see all of you" | Move the phone further back or tilt it until you fit from head to feet. |
 | App looks out of date | Close and reopen it once or twice; updates load in the background. |

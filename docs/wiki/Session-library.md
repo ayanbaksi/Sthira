@@ -27,13 +27,13 @@ Tap **Build your own** on the home screen, or **Customise** on any session. Add 
 ## Share and back up
 
 - **Share** on any session page makes a link. Whoever opens it gets the session in their My sessions.
-- Gear > **Back up my sessions** makes one link holding all your saved sessions. Open it on another device to restore them.
+- Settings > **Save a backup** makes one file with your sessions and practice log. **Restore a backup** merges it on another device.
 
-The session is stored in the link itself, so there is no account and nothing is uploaded.
+A shared session is stored in the link itself, so there is no account and nothing is uploaded.
 
-## Practice history
+## Progress
 
-After your first finished session, tap the **sessions done** button on the home screen to see minutes per day, your streak, the poses you practise most and recent sessions. It stays on your device.
+The **Progress** tab shows minutes per week, days against your weekly goal, your streak and recent sessions. For camera-tracked poses it also compares your first sessions with your latest: depth in degrees, longest still hold, time in the pose and corrections. A trend needs 6 sessions with the same pose. It stays on your device unless you back it up.
 
 ## Focus areas
 

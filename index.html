@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sthira</title>
 <meta name="claude:search" content="Sthira is a beginner yoga coach that watches your pose through the camera, counts repetitions and holds, and corrects you by voice. Pick a session from the library by focus and length or build your own from 28 poses, then follow along full screen with an animated reference figure; a voice-only mode works without a camera. Marigold and deep brown, animated, installable as a phone app. Also known as an AI yoga trainer or pose tracker.">
-<meta name="theme-color" content="#f6b21b">
+<meta name="theme-color" content="#f6f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14100c" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,16 +17,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6b21b,#20140a);--ink:light-dark(#2a1808,#fbeed3);--card:light-dark(#fff8e8,#2f1f10);--line:light-dark(#2a180826,#fbeed326);--acc:light-dark(#a80f4a,#ff86b0);--btn:light-dark(#2a1808,#f6b21b);--btn-ink:light-dark(#fff8e8,#20140a);--sun:light-dark(#ffd257,#3a2610);--ease:cubic-bezier(.2,.8,.2,1)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#14100c);--ink:light-dark(#221a12,#f5ede0);--soft:light-dark(#695d50,#b5a897);--card:light-dark(#ffffff,#1f1913);--line:light-dark(#e5dfd7,#362d24);--fill:light-dark(#efebe5,#2c241b);--sun:light-dark(#f6b21b,#f6b21b);--acc:light-dark(#a80f4a,#ff86b0);--good:light-dark(#1c6b3f,#7fd3a1);--btn:light-dark(#221a12,#f6b21b);--btn-ink:light-dark(#ffffff,#1d140a);--ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none;padding-top:env(safe-area-inset-top)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none;padding-top:env(safe-area-inset-top)}
 claude-header{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;font-size:14px;font-weight:600;flex:none;--claude-background:transparent;--claude-color:var(--ink)}
 button{font:600 17px/1 Mukta,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;color:inherit}
 button:focus-visible,label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
-h1{font-size:clamp(40px,11vw,60px);line-height:1;margin:0;font-weight:800;letter-spacing:-.01em}
-h2{font-size:20px;line-height:1.2;margin:0 0 10px;font-weight:800}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
+h2{font-size:19px;line-height:1.25;margin:0 0 10px;font-weight:800}
 p{margin:0 0 12px;max-width:60ch}
 .small{font-size:14px;line-height:1.4}
 svg{display:block}
@@ -40,74 +41,110 @@ svg{display:block}
 @keyframes march{to{stroke-dashoffset:-20}}
 @keyframes guide{50%{opacity:.45}}
 
-/* home */
+/* pages */
 ol{margin:0;padding:0;list-style:none}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,5vw) calc(24px + env(safe-area-inset-bottom))}
-.hero{position:relative;margin:0 calc(-1*max(16px,5vw));padding:14px max(16px,5vw) 16px;overflow-x:clip}
-.hero p{margin:8px 0 0;font-size:18px;line-height:1.35;max-width:22em}
-.sun{position:absolute;right:-40px;top:-64px;width:220px;height:220px;pointer-events:none}
-.sun i{position:absolute;inset:0;border-radius:50%;background:var(--sun);animation:pulse 7s ease-in-out infinite}
-.sun i:nth-child(2){inset:34px;animation-delay:-2.3s;opacity:.8}.sun i:nth-child(3){inset:68px;animation-delay:-4.6s;background:var(--card)}
-.hero>*:not(.sun){position:relative}
-.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#lang{margin-left:auto;min-height:48px;padding:0 16px;border-radius:999px;border:0;background:var(--btn);color:var(--btn-ink);font-size:16px}
-#gear{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;transition:transform .3s var(--ease)}
-#gear:active{transform:rotate(40deg) scale(.94)}
-#gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#stat{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;padding:0 16px;font-size:15px;font-weight:600}
-.nums{display:flex;gap:22px;margin:4px 0 14px}.nums div{display:grid}.nums strong{font-size:34px;line-height:1.05}.nums span{font-size:14px;opacity:.8}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:110px;margin-bottom:4px}
-.week i{display:block;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:3px}
-.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;margin-bottom:14px}
-.plain li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,5vw)) 14px;padding:2px max(16px,5vw)}
-#chips{position:relative;z-index:1}
+.wrap{max-width:760px;margin:0 auto;padding:14px 16px 28px}
+.wrap>section>h2{margin-top:28px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:14px}
+.soft{color:var(--soft)}
+#lang{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}
+#tabs{flex:none;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+#tabs button{flex:1;max-width:180px;display:grid;justify-items:center;gap:2px;min-height:52px;align-content:center;border:0;background:transparent;color:var(--soft);font-size:13px;border-radius:12px}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current]{color:var(--ink)}
+#tabs [aria-current] svg{stroke-width:2.5}
+#today{display:block;width:100%;text-align:left;border:0;border-radius:20px;background:var(--sun);color:#221a12;padding:18px;position:relative;overflow:hidden;line-height:1.25;transition:transform .25s var(--ease)}
+#today:active{transform:scale(.985)}
+#today b{display:block;font-size:26px;line-height:1.1;font-weight:800;margin:2px 0 4px;max-width:68%}
+#today span{display:block;max-width:60%;font-size:15px}
+#today em{display:inline-grid;place-items:center;min-height:44px;margin-top:14px;padding:0 20px;border-radius:12px;background:#221a12;color:#fff;font-style:normal;font-weight:600}
+#today svg{position:absolute;right:-10px;bottom:6px;width:52%;max-width:230px;height:auto}
+#today .fig path{stroke:#221a12}#today .fig .far{stroke:#8d6410}#today .fig .solid{fill:#221a12}#today .fig circle{fill:#a80f4a}#today .fig rect{fill:#221a12;opacity:.25}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;color:var(--soft);margin-top:14px}
+.days i{display:grid;place-items:center;width:32px;height:32px;margin:4px auto 0;border-radius:50%;background:var(--fill);font-style:normal;font-weight:700}
+.days .on{background:var(--sun);color:#221a12}
+.days .now{outline:2px solid var(--ink);outline-offset:2px}
+.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:3px 16px}
 .scroll::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-size:15px;white-space:nowrap;transition:background .25s,color .25s,transform .2s var(--ease)}
-.chip:active{transform:scale(.94)}
+.chip{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;white-space:nowrap;transition:background .2s,color .2s}
 .chip.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
-.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
-.tcard{display:grid;align-content:start;gap:2px;text-align:left;padding:0 0 12px;border:0;border-radius:22px;background:var(--card);overflow:hidden;line-height:1.2;animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0)*40ms);transition:transform .25s var(--ease)}
-.tcard:active{transform:scale(.96)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tcard{display:grid;align-content:start;gap:2px;text-align:left;padding:0 0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;line-height:1.25;transition:transform .25s var(--ease)}
+.tcard:active{transform:scale(.97)}
 .tcard>*:not(.thumb){margin:0 12px}
-.tcard b{font-size:18px;font-weight:800;margin-top:8px!important}
-.tcard .tag{font-size:13px;font-weight:600;color:var(--acc)}
-.tcard.new{background:transparent;border:2px dashed var(--ink)}
-.thumb{display:grid;place-items:center;background:#160d05;border-radius:14px;overflow:hidden}
-.tcard .thumb{border-radius:0;padding:6px 14px 2px}
-.thumb.plus{background:transparent;color:var(--ink);font-size:56px;font-weight:400;aspect-ratio:200/128}
+.tcard b{font-size:17px;font-weight:700;margin-top:10px!important}
+.tcard .small,.tcard .tag{font-size:14px;font-weight:400;color:var(--soft)}
+.tcard.new{border-style:dashed;border-color:var(--soft);background:transparent}
+.thumb{display:grid;place-items:center;background:var(--fill);border-radius:12px;overflow:hidden}
+.tcard .thumb{border-radius:0;padding:8px 14px 4px}
+.thumb.plus{background:transparent;font-size:52px;font-weight:400;aspect-ratio:200/128}
 .thumb svg{width:100%;height:auto}
 .fig path{fill:none;stroke:#fff8e8;stroke-linecap:round;stroke-linejoin:round}
 .fig .far{stroke:#a8977f}
 .fig .solid{fill:#fff8e8}
 .fig circle{fill:#f6b21b}
 .fig rect{fill:#a80f4a}
-.card{background:var(--card);border-radius:24px;padding:16px}
-#plan{width:100%;max-width:420px;height:auto;margin:0 auto}
+.thumb .fig path,.band .fig path,.pose .fig path{stroke:var(--ink)}.thumb .fig .far,.band .fig .far,.pose .fig .far{stroke:light-dark(#a89c8d,#857867)}.thumb .fig .solid,.band .fig .solid,.pose .fig .solid{fill:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h2{margin:0 0 8px}
+details.card{padding:0}
+summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;flex:none}
+[open]>summary::after{transform:rotate(225deg)}
+details>div{padding:0 16px 16px}
+#plan{width:100%;max-width:380px;height:auto;margin:0 auto}
 #plan .dash{animation:march 1.2s linear infinite}
-.tips li{font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
-#install{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
-#install button,.ghost{min-height:44px;border-radius:999px;border:2px solid var(--ink);background:transparent;padding:0 18px;white-space:nowrap}
-.ghost:active{transform:scale(.96)}
+.tips li{font-size:15px;padding:8px 0;border-top:1px solid var(--line)}
+#install{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#install button,.ghost{min-height:44px;border-radius:12px;border:1px solid var(--soft);background:transparent;padding:0 16px;font-size:15px;white-space:nowrap}
+.ghost:disabled{opacity:.5}
+
+/* progress */
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nums div{display:grid;align-content:start}
+.nums strong{font-size:34px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+.nums span{font-size:14px;line-height:1.25;color:var(--soft)}
+.bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end;height:128px;margin-top:12px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;font-weight:600}
+.bars i{display:block;border-radius:5px 5px 0 0;background:light-dark(#cfc5b8,#55493b);min-height:2px}
+.bars div:last-child i{background:var(--sun)}
+.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:4px;line-height:1.2}
+.pose{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.pose:first-of-type{border:0;padding-top:4px}
+.pose>.fig{flex:none;width:64px;height:auto}
+.pose b{display:block;line-height:1.25}
+.pose p{margin:0;font-size:15px;line-height:1.35;color:var(--soft)}
+.pose p.up{color:var(--good);font-weight:600}
+.spark{flex:none;width:84px;height:34px;overflow:visible}
+.spark path{fill:none;stroke:var(--soft);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.spark circle{fill:var(--acc)}
+.mix{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.8em;gap:8px 10px;align-items:center;font-size:15px}
+.mix i{display:block;height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.mix i::before{content:"";display:block;height:100%;width:var(--w);background:var(--acc);border-radius:5px}
+.mix span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.plain li:first-child{border:0}
+.plain span:last-child{color:var(--soft);white-space:nowrap}
+.links a,.links button{display:flex;align-items:center;min-height:48px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:0;font:600 16px Mukta,system-ui,sans-serif;color:var(--ink);text-decoration:none;text-align:left}
+.links>:first-child{border:0}
 
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:4;visibility:hidden;transition:visibility 0s .45s}
 .sheet.open{visibility:visible;transition:none}
 .sheet::before{content:"";position:absolute;inset:0;background:#160d0599;opacity:0;transition:opacity .3s}
 .sheet.open::before{opacity:1}
-.panel{position:absolute;inset:auto 0 0;max-height:94%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;background:var(--card);border-radius:28px 28px 0 0;transform:translateY(102%);transition:transform .45s var(--ease)}
+.panel{position:absolute;inset:auto 0 0;max-height:94%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;background:var(--card);border-radius:20px 20px 0 0;transform:translateY(102%);transition:transform .45s var(--ease)}
 .sheet.open .panel{transform:none}
 .body{overflow-y:auto;padding:14px 18px 18px;-webkit-overflow-scrolling:touch}
 .foot{flex:none;padding:10px 18px max(12px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line)}
-.x{position:absolute;top:10px;right:10px;z-index:1;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font-size:24px;line-height:1}
-.band{background:#160d05;border-radius:20px;padding:4px 18%;margin-bottom:12px}
+.x{position:absolute;top:10px;right:10px;z-index:1;width:44px;height:44px;border-radius:12px;border:0;background:var(--fill);font-size:24px;line-height:1}
+.band{background:var(--fill);border-radius:16px;padding:4px 18%;margin-bottom:12px}
 .band svg{width:100%;height:auto}
-.meta{font-weight:600;color:var(--acc);margin-bottom:8px}
-.seg{display:flex;border:2px solid var(--ink);border-radius:999px;padding:3px;margin:10px 0}
+.meta{font-weight:600;color:var(--soft);margin-bottom:8px}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;margin:10px 0}
 .seg input{position:absolute;opacity:0}
-.seg label{flex:1;text-align:center;min-height:40px;display:grid;place-items:center;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;transition:background .25s,color .25s}
-.seg label:has(:checked){background:var(--btn);color:var(--btn-ink)}
+.seg label{flex:1;text-align:center;min-height:42px;display:grid;place-items:center;border-radius:10px;font-weight:600;font-size:15px;line-height:1.15;cursor:pointer;color:var(--soft);transition:background .2s,color .2s}
+.seg label:has(:checked){background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0003}
 .steps li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);animation:rise .4s var(--ease) both;animation-delay:calc(var(--i,0)*35ms)}
 .steps .thumb{flex:none;width:68px;padding:2px 4px}
 .grow{flex:1;line-height:1.2}
@@ -115,17 +152,17 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .amt{white-space:nowrap;font-weight:600;font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .cta{display:flex;gap:10px}
-.cta button{min-height:54px;border-radius:999px;border:2px solid var(--btn);background:var(--btn);color:var(--btn-ink);padding:0 20px;flex:1.6;transition:transform .2s var(--ease)}
+.cta button{min-height:52px;border-radius:14px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);padding:0 20px;flex:1.6;transition:transform .2s var(--ease)}
 .cta button:active{transform:scale(.96)}
-.cta .ghost{background:transparent;color:var(--ink);border-color:var(--ink);flex:1}
+.cta .ghost{background:transparent;color:var(--ink);border-color:var(--soft);flex:1;font-size:17px}
 .cta button:disabled{opacity:.45}
 #msg{color:var(--acc);font-weight:600;margin:8px 0 0;font-size:15px;line-height:1.35}
 #msg:empty{display:none}
 .f{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
-input[type=text],select{width:100%;min-height:48px;font:16px Mukta,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:0 12px}
+input[type=text],select{width:100%;min-height:48px;font:16px Mukta,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:12px;padding:0 12px}
 .stepper{display:flex;align-items:center;gap:2px;flex:none}
 .stepper b{min-width:4.2em;text-align:center;font-size:15px}
-.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font-size:20px;line-height:1;flex:none}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:var(--fill);font-size:20px;line-height:1;flex:none}
 .ib:active{transform:scale(.9)}
 #b-list li{flex-wrap:wrap}
 #b-list .ops{display:flex;gap:4px;margin-left:auto}
@@ -154,9 +191,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #ref{font:inherit;color:inherit;position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(84px + env(safe-area-inset-top));width:min(40vw,190px);background:#160d05b8;border:2px solid #fff8e840;border-radius:18px;padding:6px 6px 5px;cursor:pointer;text-shadow:none;transition:width .35s var(--ease),opacity .3s}
 #ref.big{width:min(86vw,420px)}
 #ref svg{width:100%;height:auto}
-.fig path{fill:none;stroke:#fff8e8;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.fig circle{fill:#f6b21b}
-.fig rect{fill:#a80f4a}
 #rf-l{display:block;text-align:center;font-size:13px;font-weight:600;line-height:1.25}
 #stage[data-kind=done] #ref{opacity:0;pointer-events:none}
 #stage.novid #ref{left:50%;translate:-50% 0;width:min(64vw,280px)}
@@ -175,7 +209,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #in-how{font-size:clamp(18px,4.6vmin,22px);line-height:1.35;font-weight:600;max-width:24em;text-wrap:balance;margin:6px 0 0}
 #in-bar{width:min(60vw,240px);height:4px;border-radius:2px;background:#fff8e833;overflow:hidden;margin:12px 0 8px}
 #in-bar i{display:block;height:100%;width:0;background:#f6b21b}
-#in-go{min-height:52px;padding:0 32px;border-radius:999px;border:0;background:#f6b21b;color:#20140a;transition:transform .2s var(--ease)}
+#in-go{min-height:52px;padding:0 32px;border-radius:14px;border:0;background:#f6b21b;color:#20140a;transition:transform .2s var(--ease)}
 #in-go:active{transform:scale(.95)}
 #guide{position:absolute;inset:14% 7% 34%;border:3px dashed #fff8e8;border-radius:28px;transition:border-color .3s,opacity .3s;opacity:0;pointer-events:none}
 #stage[data-kind=frame] #guide{opacity:1;animation:guide 1.6s ease-in-out infinite}
@@ -197,7 +231,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #cue.in{animation:rise .35s var(--ease)}
 #cue.long{font-size:17px;line-height:1.35}
 #ctl{display:flex;gap:8px;justify-content:center;width:100%;max-width:460px;text-shadow:none}
-#ctl button{flex:1;display:grid;justify-items:center;gap:3px;min-height:56px;padding:6px 2px;border:0;border-radius:18px;background:#fff8e81f;font-size:13px;transition:transform .2s var(--ease),background .2s}
+#ctl button{flex:1;display:grid;justify-items:center;gap:3px;min-height:56px;padding:6px 2px;border:0;border-radius:14px;background:#fff8e81f;font-size:13px;transition:transform .2s var(--ease),background .2s}
 #ctl button:active{transform:scale(.92);background:#fff8e83d}
 #ctl button[hidden]{display:none}
 #ctl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -222,7 +256,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #fin p{font-size:18px;margin:0}
 #stats{display:flex;gap:22px;margin:6px 0 10px}
 #stats div{display:grid}#stats strong{font-size:36px;line-height:1}#stats span{font-size:14px;opacity:.85}
-#fin button{min-height:54px;padding:0 36px;border-radius:999px;border:0;background:#f6b21b;color:#20140a}
+#fin-b{min-height:52px;padding:0 40px;border-radius:14px;border:0;background:#f6b21b;color:#20140a}
+#felt{display:flex;gap:8px;margin:4px 0 12px}#felt button{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid #fff8e866;background:transparent;font-size:16px}#felt [aria-pressed=true]{background:#fff8e8;color:#20140a}
 @media (max-height:460px){#fin{gap:6px}#fin .tick{width:84px;height:84px}}
 @media (orientation:landscape) and (max-height:540px){
   #bot{grid-template-columns:auto 1fr;align-items:center;justify-items:start;column-gap:16px;padding-top:24px}
@@ -244,21 +279,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 <body>
 <claude-header><span>Sthira</span></claude-header>
 <main><div class="wrap">
-  <div class="hero">
-    <div class="sun"><i></i><i></i><i></i></div>
-    <div class="hrow"><h1>Sthira</h1><button id="lang" lang="hi">हिन्दी</button><button id="gear" aria-label="Voice and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
-    <p>Your steady yoga coach. Pick a session, prop up your phone and follow the voice.</p>
-    <button id="stat" hidden aria-label="Practice history"></button>
-  </div>
-  <div id="chips" class="scroll" role="group" aria-label="Focus"></div>
-  <h2>My sessions</h2>
-  <div id="mine" class="lib"></div>
-  <h2>Session library</h2>
-  <div id="lib" class="lib"></div>
-  <section class="card">
-    <h2>Place your mat and phone</h2>
+  <section id="t-practice">
+    <div class="hrow"><h1>Sthira</h1><button id="lang" lang="hi">हिन्दी</button></div>
+    <button id="today"></button>
+    <div id="days" class="days"></div>
+    <h2>Session library</h2>
+    <div id="chips" class="scroll" role="group" aria-label="Focus"></div>
+    <div id="lib" class="lib"></div>
+    <h2>My sessions</h2>
+    <div id="mine" class="lib"></div>
+    <h2>Before you start</h2>
+    <details class="card"><summary>Place your mat and phone</summary><div>
     <svg id="plan" viewBox="0 0 340 250" role="img" aria-label="Top view: mat with its long side facing the phone, 2 to 3 metres away">
-      <path d="M170 232 L22 62 H318 Z" fill="var(--bg)" opacity=".55"/>
+      <path d="M170 232 L22 62 H318 Z" fill="var(--fill)"/>
       <rect x="60" y="34" width="220" height="62" rx="6" fill="var(--acc)"/>
       <text x="170" y="71" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">Mat, long side to the phone</text>
       <path class="dash" d="M170 104 V206" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>
@@ -275,10 +308,64 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
       <li>Keep the light in front of you, not a bright window behind.</li>
       <li>When you start, the coach checks the picture and tells you aloud what to move.</li>
     </ol>
+    </div></details>
+    <div id="install" class="card" hidden><span class="small" id="install-t">Add Sthira to your home screen. It then opens full screen and works offline.</span><button id="install-b">Install</button></div>
+    <p class="small soft">This is a practice guide, not a teacher or medical advice. Move gently and stop if anything hurts.</p>
   </section>
-  <div id="install" class="card" hidden><span class="small" id="install-t">Add Sthira to your home screen. It then opens full screen and works offline.</span><button id="install-b">Install</button></div>
-  <p class="small" style="margin:14px 0 0">Video stays on your device: the pose tracking runs inside this page. This is a practice guide, not a teacher or medical advice. Move gently and stop if anything hurts.</p>
+  <section id="t-progress" hidden></section>
+  <section id="t-settings" hidden>
+    <div class="hrow"><h1>Settings</h1></div>
+    <div class="card">
+      <h2>Voice and language</h2>
+      <span class="f" id="lang-l">Language</span>
+      <div class="seg" id="lang-seg" role="radiogroup" aria-labelledby="lang-l"></div>
+      <label class="f" for="v-sel">Voice</label>
+      <select id="v-sel"></select>
+      <p class="small soft" style="margin:8px 0 0">The Sthira voice is built in and works offline. You can also pick a voice from your device.</p>
+      <span class="f" id="rate-l">Speed</span>
+      <div class="seg" id="rate" role="radiogroup" aria-labelledby="rate-l"></div>
+      <div class="row" style="margin-top:6px"><button class="ghost" id="v-test">Test voice</button></div>
+      <p class="small" id="v-note" role="status" style="margin:8px 0 0;color:var(--acc);font-weight:600"></p>
+      <p class="small soft" style="margin:8px 0 0">No sound? Check the Sound button in the session is not on Muted, turn up the media volume and switch off silent mode.</p>
+    </div>
+    <div class="card">
+      <h2>Coaching</h2>
+      <span class="f" id="exp-l">Explain each pose before it starts</span>
+      <div class="seg" id="explain" role="radiogroup" aria-labelledby="exp-l"></div>
+      <span class="f" id="goal-l">Weekly goal, in days</span>
+      <div class="seg" id="goal" role="radiogroup" aria-labelledby="goal-l"></div>
+      <span class="f" id="hum-l">Steady Sound</span>
+      <div class="seg" id="hum" role="radiogroup" aria-labelledby="hum-l"></div>
+      <p class="small soft" style="margin:8px 0 0">With the camera on, a soft hum plays in tree, warrior two, chair and plank. It drifts out of tune when you wobble and settles as you become still.</p>
+    </div>
+    <div class="card">
+      <h2>Your data</h2>
+      <p class="small soft">Video is never saved or sent. Your practice log stays on this device unless you back it up yourself.</p>
+      <div id="gd" hidden>
+        <span class="f">Google Drive</span>
+        <p class="small soft" id="gd-t" style="margin:0 0 8px">Keep a copy in your own Google Drive and use it on all your devices. Sthira can only see the file it makes.</p>
+        <div class="row" style="margin-top:0"><button class="ghost" id="gd-go">Connect Google Drive</button><button class="ghost" id="gd-off" hidden>Disconnect</button></div>
+      </div>
+      <div id="files">
+        <span class="f">Files</span>
+        <div class="row" style="margin-top:0"><button class="ghost" id="x-save">Save a backup</button><button class="ghost" id="x-open">Restore a backup</button><button class="ghost" id="x-csv">Export spreadsheet</button></div>
+        <input type="file" id="x-file" accept=".json,application/json" hidden aria-label="Backup file">
+      </div>
+      <p class="small" id="x-note" role="status" style="margin:10px 0 0;font-weight:600"></p>
+      <div class="row"><button class="ghost" id="x-del" style="color:var(--acc);border-color:var(--acc)">Delete my data</button></div>
+    </div>
+    <div class="card links">
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/sush0408/Sthira/issues/new/choose">Report a problem</a>
+      <a href="https://github.com/sush0408/Sthira">Source code</a>
+    </div>
+  </section>
 </div></main>
+<nav id="tabs" aria-label="Main">
+  <button data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="2.5"/><path d="M12 10v5M12 11l-5 4M12 11l5 4M4 20c3-4 13-4 16 0z"/></svg>Practice</button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>Progress</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button>
+</nav>
 
 <div class="sheet" id="sh-detail"><div class="panel" role="dialog" aria-modal="true" aria-label="Session">
   <button class="x" data-close aria-label="Close">×</button>
@@ -298,37 +385,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     <div id="b-pick" hidden></div>
   </div>
   <div class="foot"><div class="cta"><button id="b-save">Save session</button></div></div>
-</div></div>
-
-<div class="sheet" id="sh-hist"><div class="panel" role="dialog" aria-modal="true" aria-label="Practice history">
-  <button class="x" data-close aria-label="Close">×</button>
-  <div class="body" id="h-body"></div>
-</div></div>
-
-<div class="sheet" id="sh-set"><div class="panel" role="dialog" aria-modal="true" aria-label="Voice and settings">
-  <button class="x" data-close aria-label="Close">×</button>
-  <div class="body">
-    <h2>Voice and settings</h2>
-    <span class="f" id="lang-l">Language</span>
-    <div class="seg" id="lang-seg" role="radiogroup" aria-labelledby="lang-l"></div>
-    <label class="f" for="v-sel">Voice</label>
-    <select id="v-sel"></select>
-    <p class="small" style="margin:8px 0 0">The Sthira voice is built in and works offline. You can also pick a voice from your device.</p>
-    <span class="f" id="rate-l">Speed</span>
-    <div class="seg" id="rate" role="radiogroup" aria-labelledby="rate-l"></div>
-    <div class="row" style="margin-top:6px"><button class="ghost" id="v-test">Test voice</button></div>
-    <p class="small" id="v-note" role="status" style="margin:8px 0 0;color:var(--acc);font-weight:600"></p>
-    <p class="small" style="margin:8px 0 0">No sound? Check the Sound button in the session is not on Muted, turn up the media volume and switch off silent mode.</p>
-    <span class="f">My sessions</span>
-    <div class="row" style="margin-top:0"><button class="ghost" id="b-out">Back up my sessions</button></div>
-    <div id="b-link" hidden><label class="f" for="b-url">Backup link</label><input type="text" id="b-url" readonly><p class="small" id="b-copied" role="status" style="margin:8px 0 0"></p></div>
-    <p class="small" style="margin:8px 0 0">Sessions you build are saved on this device only. Keep the backup link somewhere safe, and open it on any device to restore them.</p>
-    <span class="f" id="exp-l">Explain each pose before it starts</span>
-    <div class="seg" id="explain" role="radiogroup" aria-labelledby="exp-l"></div>
-    <span class="f" id="hum-l">Steady Sound</span>
-    <div class="seg" id="hum" role="radiogroup" aria-labelledby="hum-l"></div>
-    <p class="small" style="margin:8px 0 0">With the camera on, a soft hum plays in tree, warrior two, chair and plank. It drifts out of tune when you wobble and settles as you become still.</p>
-  </div>
 </div></div>
 
 <div id="stage" data-kind="frame">
@@ -367,6 +423,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     <p>Take a moment before you get up.</p>
     <p id="st-still" hidden></p>
     <div id="stats"><div><strong id="st-min"></strong><span>minutes</span></div><div><strong id="st-n"></strong><span>sessions</span></div><div><strong id="st-streak"></strong><span>day streak</span></div></div>
+    <p id="felt-l">How did that feel?</p>
+    <div id="felt" role="group" aria-labelledby="felt-l"><button data-h="1">Easy</button><button data-h="2">Just right</button><button data-h="3">Hard</button></div>
     <button id="fin-b">Done</button>
   </div>
 </div>
@@ -378,6 +436,9 @@ import { Drone } from './steady.js'
 import { FIGS, PARTS, partAttrs, figureAt, figureSVG } from './figures.js'
 import { hi } from './hi.js'
 import { VoicePack } from './voice.js'
+import { cleanData, merge, toCSV, summary, balance, trends, say as sayTrend, suggest, weekLine } from './progress.js'
+import { Drive } from './drive.js'
+import { GOOGLE_CLIENT_ID } from './config.js'
 {
 const $ = id => document.getElementById(id)
 const store = { get: k => { try { return localStorage.getItem('yc.' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('yc.' + k, v) } catch {} } }
@@ -407,31 +468,46 @@ function streak() {
   return n
 }
 let voiceOn = store.get('voice') !== '0'
-function showStat() {
-  const n = +store.get('n') || 0, k = streak(), el = $('stat')
-  el.hidden = !n
-  el.textContent = `${n} session${n === 1 ? '' : 's'} done` + (k > 1 ? ` · ${k} day streak` : '') + ' ›'
-}
-// practice history, kept on this device only
+// practice log: kept on this device, and in the person's Google Drive if they connect it
 const logs = () => getJSON('log', []).filter(e => e && e.t)
-function showHistory() {
-  const log = logs(), n = +store.get('n') || 0, now = new Date(), day = 86400000
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - 6 * day
-  const week = Array.from({ length: 7 }, (_, i) => { const from = start + i * day; return { d: new Date(from), m: log.filter(e => e.t >= from && e.t < from + day).reduce((a, e) => a + (e.m || 0), 0) } })
-  const max = Math.max(1, ...week.map(w => w.m)), total = week.reduce((a, w) => a + w.m, 0)
-  const count = {}; for (const e of log) for (const id of e.p || []) count[id] = (count[id] || 0) + 1
-  const top = Object.keys(count).filter(id => POSES[id]).sort((a, b) => count[b] - count[a]).slice(0, 5)
-  $('h-body').innerHTML = `<h2>Practice history</h2>
-    <div class="nums"><div><strong>${total}</strong><span>min this week</span></div><div><strong>${n}</strong><span>sessions</span></div><div><strong>${streak()}</strong><span>day streak</span></div></div>
-    <div class="week" role="img" aria-label="Minutes per day over the last 7 days: ${week.map(w => w.d.toLocaleDateString(LOC, { weekday: 'short' }) + ' ' + w.m).join(', ')}">${week.map(w => `<i style="height:${Math.round(w.m / max * 100)}%"></i>`).join('')}</div>
-    <div class="wk">${week.map(w => `<span>${esc(w.d.toLocaleDateString(LOC, { weekday: 'short' }))}<br><b>${w.m || ''}</b></span>`).join('')}</div>
-    ${top.length ? `<h2>Most practised</h2><ol class="plain">${top.map(id => `<li><span>${POSES[id].name}</span><b>${count[id]} time${count[id] === 1 ? '' : 's'}</b></li>`).join('')}</ol>` : ''}
-    <h2 style="margin-top:14px">Recent sessions</h2>
-    ${log.length ? `<ol class="plain">${log.slice(-20).reverse().map(e => `<li><span>${esc(e.n || 'Session')}</span><span>${esc(new Date(e.t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }))} · ${e.m || 1} min</span></li>`).join('')}</ol>` : '<p class="small">Sessions you finish from now on are listed here.</p>'}
-    <p class="small" style="margin-top:12px">Your history stays on this device.</p>`
-  $('h-body').scrollTop = 0; openSheet('sh-hist')
+let goal = +store.get('goal') || 3
+const date = (t, o) => new Date(t).toLocaleDateString(LOC, o)
+function showToday() {
+  const log = logs(), s = summary(log), { def, why } = suggest(log), r = buildRoutine(def)
+  $('today').dataset.id = def.id
+  $('today').innerHTML = `${figureSVG(def.cover)}<span>Suggested for you</span><b>${esc(def.name)}</b><span>${r.mins} min · ${r.steps.length} steps</span><span>${esc(why)}</span><em>Open</em>`
+  $('days').innerHTML = s.week.map(d => `<div>${esc(date(d.from, { weekday: 'narrow' }))}<i class="${d.min ? 'on' : ''}${d.today ? ' now' : ''}" role="img" aria-label="${esc(date(d.from, { weekday: 'long' }))}: ${d.min} min">${d.min || ''}</i></div>`).join('')
 }
-$('stat').onclick = showHistory
+const spark = a => {
+  const v = a.slice(-12), lo = Math.min(...v), hi = Math.max(...v), at = (x, i) => [4 + i * 76 / Math.max(1, v.length - 1), 30 - (hi === lo ? 13 : (x - lo) / (hi - lo) * 26)]
+  const p = v.map(at); return `<svg class="spark" viewBox="0 0 84 34" aria-hidden="true"><path d="M${p.map(q => q.map(n => n.toFixed(1)).join(' ')).join('L')}"/><circle cx="${p.at(-1)[0].toFixed(1)}" cy="${p.at(-1)[1].toFixed(1)}" r="3.5"/></svg>`
+}
+function showProgress() {
+  const log = logs(), s = summary(log), n = Math.max(+store.get('n') || 0, log.length), el = $('t-progress')
+  if (!log.length) { el.innerHTML = `<div class="hrow"><h1>Progress</h1></div><div class="card"><h2>Nothing to show yet</h2><p class="soft" style="margin:0">Finish a session and your practice appears here. With the camera on, Sthira also measures how deep, how still and how steady each pose is.</p></div>`; return }
+  const max = Math.max(1, ...s.weeks.map(w => w.min)), all = trends(log), mix = balance(log)
+  const moved = t => t.list.filter(x => x.change), changed = all.filter(t => moved(t).length).sort((a, b) => moved(b).filter(x => x.change > 0).length - moved(a).filter(x => x.change > 0).length).slice(0, 8), rest = all.filter(t => !moved(t).length).slice(0, 8)
+  const row = (t, list) => `<div class="pose">${figureSVG(t.id)}<div class="grow"><b>${POSES[t.id].name}</b>${list.map(x => `<p${x.change > 0 ? ' class="up"' : ''}>${esc(sayTrend(x))}</p>`).join('')}</div>${list[0].points.length > 1 ? spark(list[0].points) : ''}</div>`
+  const how = '<p class="small soft" style="margin:12px 0 0">Measured by the camera, so treat small changes as noise. A trend needs 6 sessions with the same pose, and keeping the phone in the same spot helps.</p>'
+  el.innerHTML = `<div class="hrow"><h1>Progress</h1></div>
+    <div class="card"><div class="nums"><div><strong>${s.days} / ${goal}</strong><span>days this week</span></div><div><strong>${s.min}</strong><span>min this week</span></div><div><strong>${streak()}</strong><span>day streak</span></div></div>
+      <p class="soft" style="margin:10px 0 0">${weekLine(s)}</p></div>
+    <div class="card"><h2>Minutes per week</h2><div class="bars" role="img" aria-label="Minutes per week: ${s.weeks.map(w => esc(date(w.from, { day: 'numeric', month: 'short' })) + ' ' + w.min).join(', ')}">${s.weeks.map(w => `<div>${w.min || ''}<i style="height:${Math.round(w.min / max * 82)}%"></i></div>`).join('')}</div>
+      <div class="wk" aria-hidden="true">${s.weeks.map((w, i) => `<span>${i % 2 ? esc(date(w.from, { day: 'numeric', month: 'short' })) : ''}</span>`).join('')}</div></div>
+    ${changed.length ? `<div class="card"><h2>What has changed</h2>${changed.map(t => row(t, moved(t))).join('')}${how}</div>` : ''}
+    ${rest.length ? `<div class="card"><h2>${changed.length ? 'Other poses' : 'Pose by pose'}</h2>${rest.map(t => row(t, [t.main])).join('')}${changed.length ? '' : how}</div>` : ''}
+    ${all.length ? '' : '<div class="card"><h2>Pose by pose</h2><p class="soft" style="margin:0">Practise with the camera on to measure your poses. Voice only sessions count towards your minutes.</p></div>'}
+    <div class="card"><h2>Your mix, last 4 weeks</h2><div class="mix">${mix.map(m => `<span>${m.focus}</span><i style="--w:${Math.round(m.share * 100)}%"></i><span>${Math.round(m.share * 100)}%</span>`).join('')}</div></div>
+    <div class="card"><h2>Recent sessions</h2><ol class="plain">${log.slice(-10).reverse().map(e => `<li><span>${esc(e.n || 'Session')}${e.e ? ' · ended early' : ''}</span><span>${esc(date(e.t, { day: 'numeric', month: 'short' }))} · ${e.m || 1} min</span></li>`).join('')}</ol>
+      <p class="small soft" style="margin:8px 0 0">${n} session${n === 1 ? '' : 's'} done</p></div>`
+}
+function showTab(t) {
+  for (const b of $('tabs').children) b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')
+  for (const k of ['practice', 'progress', 'settings']) $('t-' + k).hidden = k !== t
+  if (t === 'progress') showProgress(); if (t === 'practice') showToday(); if (t === 'settings') fillVoices()
+  document.querySelector('main').scrollTop = 0
+}
+const refresh = () => { showToday(); if (!$('t-progress').hidden) showProgress() }
 
 // session library: built-in templates plus the person's own saved sessions
 const SCALES = [[0.7, 'Short'], [1, 'Normal'], [1.4, 'Long']]
@@ -452,7 +528,7 @@ function focusOf(def) {
 const matches = (def, f) => f === 'All' || focusOf(def) === f || def.items.filter(([id]) => POSES[id]?.focus.includes(f)).length * 2 >= def.items.length
 function tcard(def, i) {
   const r = buildRoutine(def)
-  return `<button class="tcard" data-id="${esc(def.id)}" style="--i:${i}"><span class="thumb">${figureSVG(def.cover || def.items[0]?.[0])}</span><b>${esc(def.name)}</b><span class="small">${r.mins} min · ${r.steps.length} steps</span><span class="tag">${esc(focusOf(def))}${def.level ? ' · ' + esc(def.level) : ''}</span></button>`
+  return `<button class="tcard" data-id="${esc(def.id)}" ><span class="thumb">${figureSVG(def.cover || def.items[0]?.[0])}</span><b>${esc(def.name)}</b><span class="small">${r.mins} min · ${r.steps.length} steps</span><span class="tag">${esc(focusOf(def))}${def.level ? ' · ' + esc(def.level) : ''}</span></button>`
 }
 function showLib() {
   $('chips').innerHTML = ['All', ...FOCUS].map(f => `<button class="chip${f === filter ? ' on' : ''}" data-f="${f}" aria-pressed="${f === filter}">${f}</button>`).join('')
@@ -461,14 +537,15 @@ function showLib() {
 }
 // sheets behave as dialogs: the page behind is inert, focus moves in and comes back, Escape closes
 let opener = null
+const setInert = v => { document.querySelector('main').inert = v; $('tabs').inert = v }
 function openSheet(id) {
   if (!document.querySelector('.sheet.open')) opener = document.activeElement
-  $(id).classList.add('open'); document.querySelector('main').inert = true
+  $(id).classList.add('open'); setInert(true)
   setTimeout(() => $(id).querySelector('.x')?.focus(), 60)
 }
 function closeSheets(only) {
   (only ? [only] : [...document.querySelectorAll('.sheet.open')]).forEach(el => el.classList.remove('open'))
-  if (!document.querySelector('.sheet.open')) { document.querySelector('main').inert = document.body.classList.contains('on'); const o = opener; opener = null; if (o?.isConnected && !document.body.classList.contains('on')) o.focus() }
+  if (!document.querySelector('.sheet.open')) { setInert(document.body.classList.contains('on')); const o = opener; opener = null; if (o?.isConnected && !document.body.classList.contains('on')) o.focus() }
 }
 document.addEventListener('click', e => { if (e.target.classList?.contains('sheet') || e.target.closest?.('[data-close]')) closeSheets(e.target.closest('.sheet')) })
 document.addEventListener('keydown', e => {
@@ -503,7 +580,7 @@ $('d-body').addEventListener('click', e => {
   if (e.target.id === 'd-edit') openBuilder(cur)
   if (e.target.id === 'd-share') shareLink('s', { n: cur.name, i: cur.items, ...(cur.flow ? { f: 1 } : {}) }, 'd-link', 'd-url', 'd-copied')
   if (e.target.id === 'd-del') {
-    if (e.target.dataset.sure) { customs = customs.filter(c => c.id !== cur.id); store.set('custom', JSON.stringify(customs)); closeSheets(); showLib() }
+    if (e.target.dataset.sure) { customs = customs.filter(c => c.id !== cur.id); store.set('gone', JSON.stringify([...getJSON('gone', []), cur.id])); store.set('custom', JSON.stringify(customs)); closeSheets(); showLib() }
     else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to delete' }
   }
 })
@@ -572,7 +649,7 @@ async function shareLink(kind, data, boxId, inputId, noteId) {
 // Only known poses and sane numbers are accepted from a link.
 function cleanDef(o) {
   if (!o || !Array.isArray(o.i)) return null
-  const items = o.i.slice(0, 60).filter(it => Array.isArray(it) && POSES[it[0]]).map(([id, t, side, cue]) => {
+  const items = o.i.slice(0, 60).filter(it => Array.isArray(it) && Object.hasOwn(POSES, it[0])).map(([id, t, side, cue]) => {
     const p = POSES[id], n = Math.min(p.kind === 'reps' ? 30 : 300, Math.max(3, Math.round(+t) || p.def)), out = [id, n]
     if (side === 'a' || side === 'b' || (o.f && typeof cue === 'string')) out[2] = side === 'a' || side === 'b' ? side : undefined
     if (o.f && typeof cue === 'string') out[3] = cue.slice(0, 120)
@@ -595,12 +672,65 @@ function openFromLink() {
     if (made.length) { filter = 'All'; showLib(); if (m[1] === 's') pick(made[0].id); else $('mine').scrollIntoView() }
   } catch {}
 }
-$('b-out').onclick = () => { if (customs.length) shareLink('b', { all: customs.map(c => ({ n: c.name, i: c.items, ...(c.flow ? { f: 1 } : {}) })) }, 'b-link', 'b-url', 'b-copied'); else { $('b-link').hidden = false; $('b-url').hidden = true; $('b-copied').textContent = 'You have no saved sessions yet.' } }
-showLib(); showStat(); openFromLink()
-addEventListener('hashchange', openFromLink)
+// your data: one file holds the log, your own sessions and the streak
+const allData = () => cleanData({ app: 'sthira', log: logs(), days: days(), n: +store.get('n') || 0, custom: customs, gone: getJSON('gone', []) })
+function useData(d) {
+  store.set('log', JSON.stringify(d.log)); store.set('days', JSON.stringify(d.days)); store.set('n', d.n); store.set('gone', JSON.stringify(d.gone))
+  customs = d.custom.map(c => { const k = cleanDef({ i: c.items, n: c.name, f: c.flow }); return k && { id: c.id, ...k } }).filter(Boolean); store.set('custom', JSON.stringify(customs))
+  showLib(); refresh()
+}
+const note2 = t => { $('x-note').textContent = t }
+async function giveFile(name, type, text) {
+  const file = new File([text], name, { type })
+  // on a phone the share sheet offers Files, Drive and mail; elsewhere it is a download
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return } catch (e) { if (e.name === 'AbortError') return } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+}
+$('x-save').onclick = () => giveFile(`sthira-backup-${dayKey(new Date())}.json`, 'application/json', JSON.stringify(allData()))
+$('x-csv').onclick = () => giveFile(`sthira-practice-${dayKey(new Date())}.csv`, 'text/csv', '\ufeff' + toCSV(logs()))
+$('x-open').onclick = () => $('x-file').click()
+$('x-file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return
+  let d = null; try { if (f.size < 2e7) d = cleanData(JSON.parse(await f.text())) } catch {}
+  if (!d) return note2('That file is not a Sthira backup.')
+  useData(merge(allData(), d)); note2('Backup restored and merged with what was here.')
+}
+let delAt = 0
+$('x-del').onclick = async () => {
+  if (Date.now() - delAt > 6000) { delAt = Date.now(); $('x-del').textContent = 'Tap again to delete everything here'; setTimeout(() => { $('x-del').textContent = 'Delete my data' }, 6000); return }
+  delAt = 0; $('x-del').textContent = 'Delete my data'
+  await drive?.disconnect(); store.set('gd', ''); showDrive()
+  useData({ log: [], days: [], n: 0, custom: [], gone: [] }); note2(GOOGLE_CLIENT_ID ? 'Deleted from this device. A copy in Google Drive stays there until you delete it in Drive.' : 'Deleted from this device.')
+}
+// Google Drive. Google's sign-in lasts an hour; after that the next sync asks again.
+const drive = GOOGLE_CLIENT_ID ? new Drive(GOOGLE_CLIENT_ID, new URL('./', location.href.split('#')[0]).href) : null
+function showDrive(busy) {
+  if (!drive) return
+  const on = !!store.get('gd'), at = +store.get('gd')
+  $('gd').hidden = false; $('gd-off').hidden = !on; $('gd-go').disabled = !!busy
+  $('gd-go').textContent = busy ? 'Syncing…' : on ? 'Sync now' : 'Connect Google Drive'
+  $('gd-t').textContent = at > 1 ? `Last synced ${new Date(at).toLocaleString(LOC, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.` : 'Keep a copy in your own Google Drive and use it on all your devices. Sthira can only see the file it makes.'
+}
+async function syncDrive(quiet) {
+  if (!drive) return
+  if (!drive.ready) { if (!quiet) drive.connect(); return }
+  showDrive(true)
+  try {
+    await drive.sync(r => { const d = r && cleanData(r); if (r && !d) throw new Error('unreadable'); const m = d ? merge(allData(), d) : allData(); useData(m); return m })
+    store.set('gd', String(Date.now())); note2('Your practice is saved in your Google Drive.')
+  } catch (e) { note2(e.message === 'unreadable' ? 'The Sthira file in your Drive could not be read, so nothing was changed.' : 'Google Drive could not be reached. Your practice is still saved on this device.') }
+  showDrive()
+}
+$('gd-go').onclick = () => { note2(''); syncDrive() }
+$('gd-off').onclick = async () => { await drive.disconnect(); store.set('gd', ''); showDrive(); note2('Disconnected. The file stays in your Drive.') }
+seg('goal', 'goal', [2, 3, 4, 5, 7].map(n => [String(n), String(n)]), String(goal))
+$('goal').onchange = e => { goal = +e.target.value; store.set('goal', goal) }
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab) }
+$('today').onclick = () => pick($('today').dataset.id)
 
 // install as an app
 const top = (() => { try { return window.top === window } catch { return false } })()
+if (top) document.querySelector('claude-header').remove()
 if (top && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
 let installEvt = null
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').hidden = false })
@@ -715,7 +845,7 @@ function deviceSay(text) {
   done.catch(e => { if (e?.code === 'not_granted') { tts = null; fillVoices() } if (id === sayId && (performance.now() - t0 < 1500 || e?.code === 'not_granted' || e?.code === 'rate_limited')) webSay(text) })
 }
 function hush() { sayId++; rec?.stop(); try { tts?.stop() } catch {} try { speechSynthesis.cancel() } catch {} }
-const seg = (id, name, opts, val) => { $(id).innerHTML = opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}>${l}</label>`).join('') }
+function seg(id, name, opts, val) { $(id).innerHTML = opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}>${l}</label>`).join('') }
 seg('lang-seg', 'lang', [['en', 'English'], ['hi', 'हिन्दी']], LANG)
 $('lang').textContent = LANG === 'hi' ? 'English' : 'हिन्दी'; $('lang').lang = LANG === 'hi' ? 'en' : 'hi'
 $('lang').onclick = () => setLang(LANG === 'hi' ? 'en' : 'hi')
@@ -724,7 +854,6 @@ seg('rate', 'rate', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], 
 seg('explain', 'explain', [['always', 'Every time'], ['first', 'First time'], ['never', 'Never']], explain)
 seg('hum', 'hum', [['1', 'On'], ['0', 'Off']], hum ? '1' : '0')
 fillVoices()
-$('gear').onclick = () => { fillVoices(); openSheet('sh-set') }
 $('v-sel').onchange = e => { vname = e.target.value; store.set('vname', vname); voiceNote(''); noHindi() }
 $('rate').onchange = e => { rate = e.target.value; store.set('rate', rate) }
 $('explain').onchange = e => { explain = e.target.value; store.set('explain', explain) }
@@ -734,7 +863,7 @@ $('v-test').onclick = () => { unlock(); voiceNote(''); tone(880); const was = vo
 // session
 const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d'), vid = $('vid'), C = 339.3
 const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]]
-let sess = null, pose = null, stream = null, facing = 'user', paused = false, pausedAt = 0, offset = 0, raf = 0, timer = 0, lastDet = 0, lastTs = 0, feat = null, marks = null, lock = null, startedAt = 0, done = false, note = ''
+let sess = null, pose = null, stream = null, facing = 'user', paused = false, pausedAt = 0, offset = 0, raf = 0, timer = 0, lastDet = 0, lastTs = 0, feat = null, marks = null, lock = null, startedAt = 0, done = false, note = '', savedAt = 0
 let P = {}
 const clock = () => performance.now() - offset
 const put = (el, k, v) => { if (P[k] !== v) { P[k] = v; el.textContent = v; return true } }
@@ -877,18 +1006,31 @@ function frame() {
   if (!paused && pose && sess.state) sess.tick(clock(), feat)
   paint(); if (sess.done) finish()
 }
+function save(early) {
+  const t = Date.now(), d = days(), k = dayKey(new Date()), mins = Math.max(1, Math.round((performance.now() - startedAt) / 60000))
+  store.set('n', (+store.get('n') || 0) + 1)
+  if (!d.includes(k)) store.set('days', JSON.stringify([...d, k].slice(-1000)))
+  const s = sess.results, e = { t, id: routine.id, n: routine.name, m: mins, p: [...new Set(s.map(r => r.p))], s }
+  if (!sess.blindAll) e.cam = 1
+  if (early) e.e = 1
+  store.set('log', JSON.stringify([...logs(), e].slice(-2000)))
+  savedAt = t; syncDrive(true)
+  return mins
+}
 function finish() {
   if (done) return; done = true
-  const n = (+store.get('n') || 0) + 1; store.set('n', n)
-  const d = days(), t = dayKey(new Date()); if (!d.includes(t)) { d.push(t); store.set('days', JSON.stringify(d.slice(-400))) }
-  const mins = Math.max(1, Math.round((performance.now() - startedAt) / 60000))
-  store.set('log', JSON.stringify([...logs(), { t: Date.now(), id: routine.id, n: routine.name, m: mins, p: [...new Set(routine.steps.map(p => p.id))] }].slice(-300)))
-  $('st-min').textContent = mins
-  $('st-n').textContent = n; $('st-streak').textContent = streak()
+  $('st-min').textContent = save()
+  $('st-n').textContent = store.get('n'); $('st-streak').textContent = streak()
+  for (const b of $('felt').children) b.setAttribute('aria-pressed', 'false')
   const best = sess.stillest, secs = Math.floor(best?.secs || 0)
   $('st-still').hidden = !secs
   if (secs) $('st-still').textContent = `Longest still stretch: ${secs} second${secs === 1 ? '' : 's'}, in ${best.name.toLowerCase()}.`
   paint()
+}
+$('felt').onclick = e => {
+  const h = +e.target.dataset.h; if (!h) return
+  for (const b of $('felt').children) b.setAttribute('aria-pressed', String(+b.dataset.h === h))
+  store.set('log', JSON.stringify(logs().map(x => x.t === savedAt ? { ...x, h } : x)))
 }
 const lineLength = t => voiceOn && recorded() ? rec.length(t, rate) : null
 async function begin(cam) {
@@ -909,7 +1051,7 @@ async function begin(cam) {
   stage.classList.toggle('novid', !cam); $('ref').classList.remove('big'); refKey = ''
   sess = new Session(routine, { say, blind: !cam, explain, steadySound: hum && voiceOn, tr, length: lineLength }); closeSheets()
   cancelAnimationFrame(refRaf); refRaf = requestAnimationFrame(drawRef)
-  document.body.classList.add('on'); document.querySelector('main').inert = true
+  document.body.classList.add('on'); setInert(true)
   try { lock = await navigator.wakeLock?.request('screen') } catch {}
   if (cam) {
     note = 'Getting the camera ready.'; say(note); paint(); raf = requestAnimationFrame(frame)
@@ -932,11 +1074,14 @@ async function begin(cam) {
   }
 }
 function stop() {
+  // ended early: keep it if there is something worth keeping
+  if (sess && !done && performance.now() - startedAt > 60000) { sess.record(); if (sess.results.length) save(true) }
   cancelAnimationFrame(raf); cancelAnimationFrame(refRaf); clearInterval(timer); hush(); setHum(null)
   stream?.getTracks().forEach(t => t.stop()); stream = null; vid.srcObject = null
   try { lock?.release() } catch {} lock = null
   if (pose && !pose.detectForVideo.length) pose = null
-  sess = null; document.body.classList.remove('on'); document.querySelector('main').inert = false; showStat()
+  sess = null; stage.classList.remove('intro'); P.intro = false // or the hidden intro would still catch taps
+  document.body.classList.remove('on'); setInert(false); refresh()
 }
 function setPause() {
   $('pause-i').setAttribute('d', paused ? 'M7 4l13 8-13 8z' : 'M8 5v14M16 5v14'); $('pause-t').textContent = paused ? 'Resume' : 'Pause'
@@ -960,6 +1105,16 @@ $('voice').onclick = () => { voiceOn = !voiceOn; store.set('voice', voiceOn ? '1
 showVoice()
 $('flip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera() } catch { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera() } catch {} } }
 document.addEventListener('visibilitychange', async () => { if (document.hidden) setHum(null); if (!document.hidden && sess) { try { lock = await navigator.wakeLock?.request('screen') } catch {} } })
+
+// start: last, because it uses everything above
+showLib(); showTab('practice'); showDrive()
+const back = drive?.back(location.hash)
+if (back) {
+  history.replaceState(null, '', location.pathname) // the token must not stay in the address
+  showTab('settings'); back === 'ok' ? (store.set('gd', store.get('gd') || '1'), syncDrive()) : note2(back === 'denied' ? 'Google Drive was not connected.' : 'That sign-in could not be checked. Please try again.')
+}
+openFromLink()
+addEventListener('hashchange', openFromLink)
 }
 </script>
 </body>

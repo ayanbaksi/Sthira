@@ -28,4 +28,4 @@ Every push to `main` runs the tests, stamps the offline cache with the commit an
 
 ## Privacy
 
-Video frames never leave the page. There are no accounts, analytics or uploads. Saved sessions, settings and the streak live in the browser's local storage on that device.
+Video frames never leave the page. There are no accounts or analytics. Saved sessions, settings and the practice log live in the browser's local storage on that device. Google Drive backup is optional and goes straight from the browser to the person's own Drive.

@@ -33,6 +33,6 @@ Tracked poses are checked by the camera. Timed poses are guided by voice and a t
 | Shoulder rolls | Skandha Chakra | Reps | 8 times | Standing | Timed | Shoulders & neck |
 | Standing breath | Tadasana | Hold | 30 sec | Standing | Timed | Calm |
 
-**Steady Sound** plays in plank, chair, warrior two, tree: a soft hum drifts out of tune when you wobble and settles as you become still. Turn it off with the gear.
+**Steady Sound** plays in plank, chair, warrior two, tree: a soft hum drifts out of tune when you wobble and settles as you become still. Turn it off in Settings.
 
 The tracking rules are first versions tuned in simulation. If one is wrong for you, please [report it](https://github.com/sush0408/Sthira/issues/new/choose).

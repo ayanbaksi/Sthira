@@ -93,6 +93,7 @@ export const POSES = {
   },
   bridge: {
     name: 'Bridge', sk: 'Setu Bandhasana', kind: 'reps', def: 8, pos: 'floor', focus: ['Core & strength', 'Back & belly'],
+    measure: { label: 'Hip lift', of: v => v },
     how: 'Lie on your back, knees bent, feet flat and hip-width apart. Press through your feet, lift your hips, hold for two breaths, then lower.',
     ready: f => floor(f) && f.legs && f.knee < 135 && f.hip > 95, setupCue: 'Lie on your back with your knees bent and feet flat.',
     signal: f => f.hip, minRange: 18, pace: 12000,
@@ -129,6 +130,7 @@ export const POSES = {
   },
   cobra: {
     name: 'Cobra', sk: 'Bhujangasana', kind: 'hold', def: 15, pos: 'floor', focus: ['Back & belly', 'Core & strength'],
+    measure: { label: 'Chest lift', of: f => 90 - f.tilt },
     how: 'Lie on your front with your hands under your shoulders. Breathe in and lift your chest, keeping your elbows bent and hips on the floor.',
     ready: floor, setupCue: 'Lie on your front, side-on to the camera.',
     inPose: f => f.tilt > 35 && f.tilt < 82 && f.knee > 140 && f.headLift > 0.1,
@@ -143,6 +145,7 @@ export const POSES = {
   },
   seatedfold: {
     name: 'Seated forward fold', sk: 'Paschimottanasana', kind: 'hold', def: 30, pos: 'floor', focus: ['Hips & legs', 'Calm'],
+    measure: { label: 'Fold depth', of: f => 180 - f.hip },
     how: 'Sit with your legs straight out in front. Breathe in and sit tall, then fold forward from your hips. Bend your knees a little if your back rounds.',
     ready: anywhere, setupCue: 'Sit on your mat, side-on to the camera.',
     inPose: f => f.knee > 140 && f.hip < 88, fix: f => !(f.knee > 140) ? 'Stretch your legs out longer.' : 'Fold forward from your hips.'
@@ -191,12 +194,14 @@ export const POSES = {
   },
   fold: {
     name: 'Standing forward fold', sk: 'Uttanasana', kind: 'hold', def: 20, pos: 'stand', focus: ['Hips & legs', 'Back & belly'],
+    measure: { label: 'Fold depth', of: f => 180 - f.hip },
     how: 'Stand with feet hip-width apart. Bend your knees a little and fold forward from your hips. Let your head and arms hang heavy.',
     ready: f => f.feet, setupCue: SEE_STAND,
     inPose: f => f.feet && f.hip < 110, fix: () => 'Fold forward from your hips and let your head hang.'
   },
   chair: {
     name: 'Chair', sk: 'Utkatasana', kind: 'hold', steady: true, def: 20, pos: 'stand', focus: ['Core & strength', 'Hips & legs'],
+    measure: { label: 'Knee bend', of: f => 180 - f.knee },
     how: 'Feet hip-width apart. Bend your knees and sit back as if into a chair. Keep your chest lifted and your weight in your heels.',
     ready: f => f.tilt < 50 && f.feet, setupCue: SEE_STAND,
     inPose: f => f.tilt < 55 && f.feet && f.knee > 95 && f.knee < 150,
@@ -204,6 +209,7 @@ export const POSES = {
   },
   squat: {
     name: 'Squats', sk: 'Utkatasana flow', kind: 'reps', def: 10, pos: 'stand', focus: ['Core & strength', 'Hips & legs'],
+    measure: { label: 'Squat depth', of: v => v },
     how: 'Feet a little wider than your hips. Breathe in and sit back and down, arms forward. Breathe out and stand up tall.',
     ready: f => f.tilt < 40 && f.feet, setupCue: SEE_STAND,
     signal: f => 180 - f.knee, minRange: 35, pace: 6000,
@@ -213,6 +219,7 @@ export const POSES = {
   },
   warrior2: {
     name: 'Warrior two', sk: 'Virabhadrasana II', kind: 'hold', steady: true, def: 20, pos: 'stand', focus: ['Hips & legs', 'Balance', 'Full body'], sided: true,
+    measure: { label: 'Knee bend', of: f => 180 - Math.min(f.kneeL, f.kneeR) },
     how: 'Step your feet wide apart. Turn one foot out and bend that knee. Stretch your arms out level with your shoulders and look over your front hand.',
     how2: 'Straighten up, turn the other foot out and bend that knee.',
     ready: f => f.tilt < 35 && f.feet, setupCue: SEE_STAND,
@@ -357,6 +364,7 @@ export class Session {
     this.steps = routine.steps; this.frame = routine.frame; this.setup = routine.setup; this.say = say; this.blindAll = blind; this.explain = explain; this.steadySound = steadySound
     this.steady = new Steadiness(); this.stillest = null // { secs, name } of the longest still stretch
     this.mem = {}; this.sm = {}; this.told = {}; this.quiet = 0; this.done = false; this.i = -1; this.ok = false
+    this.results = [] // one record per step, for progress tracking
   }
   speak(text, now) { text = this.tr(text); this.cue = text; this.say(text); this.quiet = now + 600 + (this.length(text) ?? text.split(/\s+/).length * 400) }
   start(now) {
@@ -393,7 +401,7 @@ export class Session {
     Object.assign(this, {
       i, state: 'setup', level: null, blind: this.blindAll || !e.ready, count: 0, held: 0, osc: new Osc(e.minRange || 1),
       peak: -Infinity, upAt: 0, cueAt: 0, seenSince: 0, lostSince: 0, badSince: 0, lastOk: 0, moveAt: 0,
-      said: {}, last: now, phase: -1, ok: false
+      said: {}, last: now, phase: -1, ok: false, inMs: 0, sinceMs: 0, fixes: 0, vals: []
     })
     this.steady = new Steadiness()
     if (prev && prev.pos !== e.pos && !this.blindAll && !e.flow) {
@@ -411,7 +419,23 @@ export class Session {
     this.introUntil = full ? this.quiet : 0 // while the pose is being explained
     this.setupBy = this.quiet + 20000
   }
-  skip(now) { if (!this.done) this.goto(this.i + 1, now) }
+  skip(now) { if (!this.done) { this.record(); this.goto(this.i + 1, now) } }
+  // Keeps what happened in the current step. p pose, b other side, r reps, g goal, d done, x tracked by camera,
+  // f % of the time in the pose, v middle measurement in degrees, s longest still stretch in seconds, c corrections.
+  record() {
+    const e = this.e, d = e && Math.round(e.kind === 'reps' ? this.count : Math.min(this.held, e.target))
+    if (!d || this.state === 'rest' || this.done) return
+    const o = { p: e.id, g: e.target, d }, v = this.vals.filter(isFinite).sort((a, b) => a - b)
+    if (e.second) o.b = 1
+    if (e.kind === 'reps') o.r = 1
+    if (!this.blind) {
+      o.x = 1; o.c = this.fixes
+      if (this.sinceMs > 3000) o.f = Math.round(this.inMs / this.sinceMs * 100)
+      if (v.length >= 3) o.v = Math.round(v[v.length >> 1])
+      if (this.steady.best >= 1) o.s = Math.round(this.steady.best * 10) / 10
+    }
+    this.results.push(o)
+  }
   // Cut the explanation short and go straight to the pose.
   skipIntro(now) { if (this.state === 'setup' && now < this.introUntil) { this.quiet = this.introUntil = now; this.setupBy = now + 20000 } }
   smooth(f) {
@@ -435,6 +459,7 @@ export class Session {
     this.paceStart = this.quiet; this.phase = -1
   }
   finish(now, lead = '') {
+    this.record()
     this.state = 'rest'; this.ok = false
     if (this.e.flow) { this.nextAt = now + 200; return }
     this.speak(lead + PRAISE[this.i % PRAISE.length], now); this.nextAt = this.quiet + 1000
@@ -485,9 +510,10 @@ export class Session {
       if (this.osc.high) this.peak = Math.max(this.peak, s)
       if (ev === 'up') { this.upAt = now; this.peak = s; this.moveAt = now }
       if (ev === 'down') {
-        this.count++; this.moveAt = now
+        this.count++; this.moveAt = now; if (e.measure) this.vals.push(e.measure.of(this.peak))
         if (this.count >= e.target) return this.finish(now, this.count + '. ')
         const tip = e.review && e.review({ peak: this.peak, dur: now - this.upAt })
+        if (tip) this.fixes++
         const use = tip && (this.said[tip] = (this.said[tip] || 0) + 1) <= 2
         this.speak(this.count + '.' + (use ? ' ' + tip : ''), now)
       }
@@ -502,13 +528,15 @@ export class Session {
       if (ok) { this.lastOk = now; this.badSince = 0 } else this.badSince ||= now
       run = ok || (this.lastOk && now - this.lastOk < 700)
       this.ok = run
+      if (run) { this.inMs += dt; if (e.measure) this.vals.push(e.measure.of(f)) }
+      if (this.lastOk) this.sinceMs += dt // counted from when the pose was first reached
       if (e.steady) {
         this.level = this.steady.push(now, run ? f.body : null)
         if (this.steady.best > (this.stillest?.secs || 0)) this.stillest = { secs: this.steady.best, name: POSES[e.id].name }
       }
       if (ok && !this.said.good && now > this.quiet && !e.flow) { this.said.good = 1; this.speak('Good. Hold it there and breathe.', now) }
       if (!ok && now - this.badSince > (e.flow ? 8000 : 30000)) return this.goBlind(now, 'I will time this one for you. Do what feels comfortable.')
-      if (!run && !e.flow && now > this.quiet + 1200 && now - this.cueAt > 7000) { this.cueAt = now; this.speak(e.fix(f), now) }
+      if (!run && !e.flow && now > this.quiet + 1200 && now - this.cueAt > 7000) { this.cueAt = now; if (this.lastOk) this.fixes++; this.speak(e.fix(f), now) }
     } else if (now < this.quiet && !this.held) return
     if (!run) return
     const before = this.held; this.held += dt / 1000

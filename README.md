@@ -17,7 +17,7 @@ Sthira (Sanskrit for "steady") watches your pose through the camera, counts reps
 
 <br>
 
-<a href="https://sush0408.github.io/Sthira/"><img src="docs/screenshots.png" alt="Sthira on a phone: the session library, a session page, the animated pose explanation and a pose in progress" width="880"></a>
+<a href="https://sush0408.github.io/Sthira/"><img src="docs/screenshots.png" alt="Sthira on a phone: the home page, the progress page (sample data), the animated pose explanation and a pose in progress" width="880"></a>
 
 <br><br>
 
@@ -43,6 +43,9 @@ Sthira (Sanskrit for "steady") watches your pose through the camera, counts reps
 - Works in Chrome and Safari on phone, iPad and laptop.
 - A session library of 13 templates, filtered by focus: full body, back and belly, core and strength, hips and legs, balance, shoulders and neck, calm. Each can run short, normal or long.
 - A builder for your own sessions: pick from 28 poses, set reps or seconds, reorder, save.
+- Progress: minutes per week, days against your goal, and for camera-tracked poses how depth, stillness, time in the pose and corrections change over time. A change is only reported after 6 sessions and when it is bigger than camera error.
+- A suggested session each day, with the reason.
+- Your data stays yours: back up to a file, export a spreadsheet, or keep a copy in your own Google Drive once the site owner [turns it on](docs/google-drive.md). There is no Sthira server. See [privacy](https://sush0408.github.io/Sthira/privacy.html).
 - English and Hindi (हिन्दी), spoken and on screen. The Hindi is a draft: corrections are very welcome.
 - A natural recorded coach voice, built in and offline, in English and Hindi. You can switch to a voice from your device, change the speed, and choose how often poses are explained.
 - Before each pose, a full-screen explanation with a moving figure shows how to do it. "Start now" skips it.
@@ -92,13 +95,15 @@ Run the tests with `node --test test/*.test.mjs` (Node 22 or newer).
 - `manifest.webmanifest`, `sw.js`, `icons/`: the installable app shell and offline cache.
 - `coach.js`: joint-angle maths, the routines and the session engine. It has no DOM code, so it can be tested under Node.
 - `steady.js`: the steadiness measure (sway of the shoulders and hips) and the Steady Sound drone. Add `steady: true` to a hold pose to use it.
+- `progress.js`: practice log format, merging two copies, trends and suggestions. Plain logic, no browser code.
+- `drive.js` and `config.js`: optional Google Drive backup.
 - `vendor/` and `model/`: MediaPipe Pose Landmarker (see `NOTICE.md`).
 
 `POSES` in `coach.js` holds every pose: `reps` poses give a signal that swings (such as hip angle in bridge), `hold` poses give an `inPose` test and a spoken `fix`. A pose without a `ready` test is timed instead of tracked. `TEMPLATES` lists the sessions as `[pose, target]` items. To add a pose, add an entry to `POSES` and a figure with the same id to `figures.js`.
 
 ## Native apps
 
-Planned. `coach.js` has no browser code in it, so the same pose rules and session engine can drive a native shell. The likely first step is wrapping this web app with Capacitor for the Play Store and App Store, then moving the camera and pose tracking to the native MediaPipe SDKs if performance needs it.
+Planned. Apple Health and Android's Health Connect can only be reached from a native app, so they come with it. `coach.js` has no browser code in it, so the same pose rules and session engine can drive a native shell. The likely first step is wrapping this web app with Capacitor for the Play Store and App Store, then moving the camera and pose tracking to the native MediaPipe SDKs if performance needs it.
 
 ## Contributing
 
