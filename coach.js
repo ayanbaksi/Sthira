@@ -351,13 +351,14 @@ const PRAISE = ['Well done.', 'Nicely done.', 'Good work.']
 // steadySound: explain the drone aloud the first time a pose uses it.
 // blind: no camera, so every step is paced by the clock. explain: 'first' (each pose once), 'always' or 'never'.
 export class Session {
-  constructor(routine, { say, blind = false, explain = 'first', steadySound = false, tr = t => t }) {
+  constructor(routine, { say, blind = false, explain = 'first', steadySound = false, tr = t => t, length = () => null }) {
     this.tr = tr // translates each spoken line
+    this.length = length // how long a line takes to say in ms, or null if not known
     this.steps = routine.steps; this.frame = routine.frame; this.setup = routine.setup; this.say = say; this.blindAll = blind; this.explain = explain; this.steadySound = steadySound
     this.steady = new Steadiness(); this.stillest = null // { secs, name } of the longest still stretch
     this.mem = {}; this.sm = {}; this.told = {}; this.quiet = 0; this.done = false; this.i = -1; this.ok = false
   }
-  speak(text, now) { text = this.tr(text); this.cue = text; this.say(text); this.quiet = now + 600 + text.split(/\s+/).length * 400 }
+  speak(text, now) { text = this.tr(text); this.cue = text; this.say(text); this.quiet = now + 600 + (this.length(text) ?? text.split(/\s+/).length * 400) }
   start(now) {
     const lead = 'Move gently, and stop if anything hurts or you feel dizzy. '
     if (this.blindAll || !this.frame) return this.goto(0, now, lead)
@@ -471,6 +472,7 @@ export class Session {
         if (now < this.paceStart) return
         const k = Math.floor((now - this.paceStart) / (e.pace / 2))
         if (k <= this.phase) return
+        if (now < this.quiet - 550) { this.paceStart += dt; return } // let a long cue finish before the next one
         this.phase = k
         if (k % 2) return this.speak(e.cueB, now)
         this.count = k / 2

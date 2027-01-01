@@ -78,7 +78,9 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tcard .thumb{border-radius:0;padding:6px 14px 2px}
 .thumb.plus{background:transparent;color:var(--ink);font-size:56px;font-weight:400;aspect-ratio:200/128}
 .thumb svg{width:100%;height:auto}
-.fig path{fill:none;stroke:#fff8e8;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.fig path{fill:none;stroke:#fff8e8;stroke-linecap:round;stroke-linejoin:round}
+.fig .far{stroke:#a8977f}
+.fig .solid{fill:#fff8e8}
 .fig circle{fill:#f6b21b}
 .fig rect{fill:#a80f4a}
 .card{background:var(--card);border-radius:24px;padding:16px}
@@ -311,7 +313,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     <div class="seg" id="lang-seg" role="radiogroup" aria-labelledby="lang-l"></div>
     <label class="f" for="v-sel">Voice</label>
     <select id="v-sel"></select>
-    <p class="small" style="margin:8px 0 0">Voices come from your device, so quality varies. Try a few and pick the most natural one. On iPhone, download an Enhanced or Premium voice in Settings, Accessibility, Spoken Content.</p>
+    <p class="small" style="margin:8px 0 0">The Sthira voice is built in and works offline. You can also pick a voice from your device.</p>
     <span class="f" id="rate-l">Speed</span>
     <div class="seg" id="rate" role="radiogroup" aria-labelledby="rate-l"></div>
     <div class="row" style="margin-top:6px"><button class="ghost" id="v-test">Test voice</button></div>
@@ -333,7 +335,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   <canvas id="cv" hidden></canvas>
   <div id="blind" hidden></div>
   <div id="guide" aria-hidden="true"></div>
-  <button id="ref" aria-label="Reference pose. Tap to enlarge."><svg class="fig" viewBox="0 -8 200 142"><rect id="rf-mat"/><path id="rf-far"/><path id="rf-spine"/><path id="rf-near"/><circle id="rf-head" r="9"/></svg><span id="rf-l"></span></button>
+  <button id="ref" aria-label="Reference pose. Tap to enlarge."><svg class="fig" viewBox="0 -8 200 142"><rect id="rf-mat"/><g id="rf-body"></g><circle id="rf-head" r="10"/></svg><span id="rf-l"></span></button>
   <div id="top">
     <div id="segs"></div>
     <div id="head"><div><div id="name"></div><div id="sk"></div></div><div id="chip" role="status">Starting</div></div>
@@ -341,7 +343,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   </div>
   <div id="intro">
     <div id="in-n"></div><div id="in-t"></div><div id="in-s"></div>
-    <div id="in-figw"><svg class="fig" viewBox="0 -8 200 142" role="img" aria-label="How the pose looks"><rect id="in-mat"/><path id="in-far"/><path id="in-spine"/><path id="in-near"/><circle id="in-head" r="9"/></svg><div id="in-v"></div></div>
+    <div id="in-figw"><svg class="fig" viewBox="0 -8 200 142" role="img" aria-label="How the pose looks"><rect id="in-mat"/><g id="in-body"></g><circle id="in-head" r="10"/></svg><div id="in-v"></div></div>
     <p id="in-how"></p>
     <div id="in-bar"><i></i></div>
     <button id="in-go">Start now</button>
@@ -373,8 +375,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 <script type="module">
 import { POSES, TEMPLATES, FOCUS, buildRoutine, Session, features } from './coach.js'
 import { Drone } from './steady.js'
-import { FIGS, figureAt, figureSVG } from './figures.js'
+import { FIGS, PARTS, partAttrs, figureAt, figureSVG } from './figures.js'
 import { hi } from './hi.js'
+import { VoicePack } from './voice.js'
 {
 const $ = id => document.getElementById(id)
 const store = { get: k => { try { return localStorage.getItem('yc.' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('yc.' + k, v) } catch {} } }
@@ -491,6 +494,7 @@ function pick(id) {
   if (id === 'new') return openBuilder(null)
   cur = findDef(id); if (!cur) return
   scale = 1; store.set('routine', id); showDetail(); $('d-body').scrollTop = 0; openSheet('sh-detail')
+  if (recorded() && voiceOn) rec.load().catch(() => {})
 }
 for (const id of ['lib', 'mine']) $(id).addEventListener('click', e => { const c = e.target.closest('.tcard'); if (c) pick(c.dataset.id) })
 $('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { filter = c.dataset.f; showLib() } })
@@ -605,7 +609,10 @@ addEventListener('appinstalled', () => { $('install').hidden = true })
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 if (top && ios && !navigator.standalone) { $('install').hidden = false; $('install-b').hidden = true; $('install-t').textContent = 'To install Sthira as an app: in Safari, tap Share, then Add to Home Screen.' }
 
-// sound: the most natural voice the device offers (or Claude's voice where the page is given it), plus short tones you can hear from the mat
+// sound: the recorded Sthira voice. A device voice (or Claude's voice where the page is given it) is used when picked, or for a line that has no recording.
+let rec = null
+fetch(`./voice/${LANG}.json`).then(r => r.ok ? r.json() : null).then(i => { if (i) { rec = new VoicePack(i); fillVoices() } }).catch(() => {})
+const recorded = () => !vname && rec // '' is the recorded voice, 'device' the best device voice, else a voice by name
 const CLAUDE = ['buttery', 'airy', 'glassy', 'rounded'], RATES = { slow: [0.82, 0.85], normal: [0.95, 1], fast: [1.08, 1.15] }
 let tts = null, ac = null, drone = null, hum = store.get('hum') !== '0', vname = store.get('vname') || '', rate = RATES[store.get('rate')] ? store.get('rate') : 'normal', explain = ['always', 'first', 'never'].includes(store.get('explain')) ? store.get('explain') : 'first'
 const enVoices = () => { try { return speechSynthesis.getVoices().filter(v => (LANG === 'hi' ? /^hi/i : /^en/i).test(v.lang)) } catch { return [] } }
@@ -627,17 +634,18 @@ function autoVoice() {
 }
 function noHindi() {
   let all = []; try { all = speechSynthesis.getVoices() } catch {}
-  if (LANG === 'hi' && !tts && all.length && !enVoices().length) voiceNote('इस डिवाइस पर हिन्दी आवाज़ नहीं मिली। फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में हिन्दी आवाज़ डाउनलोड करें।')
+  if (LANG === 'hi' && !tts && !recorded() && all.length && !enVoices().length) voiceNote('इस डिवाइस पर हिन्दी आवाज़ नहीं मिली। फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में हिन्दी आवाज़ डाउनलोड करें।')
 }
 function fillVoices() {
   const el = $('v-sel')
-  el.innerHTML = '<option value="">Automatic (best on this device)</option>' + (tts ? CLAUDE.map(c => `<option value="claude:${c}">Claude voice, ${c}</option>`).join('') : '') + ranked().map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')
+  el.innerHTML = (rec ? '<option value="">Sthira voice (recommended)</option>' : '') + `<option value="${rec ? 'device' : ''}">Best voice on this device</option>` + (tts ? CLAUDE.map(c => `<option value="claude:${c}">Claude voice, ${c}</option>`).join('') : '') + ranked().map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')
   el.value = vname; if (el.value !== vname) el.value = ''
   noHindi()
 }
 window.claude?.use?.('tts').then(t => { tts = t; fillVoices() }).catch(() => {})
 try { speechSynthesis.addEventListener('voiceschanged', fillVoices) } catch {}
 function unlock() { // must run inside the tap, or iPhone stays silent
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch {} // heard on iPhone even with the silent switch on
   try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume() } catch {}
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u) } catch {}
 }
@@ -676,9 +684,26 @@ function webSay(text, plain) {
   } catch {}
 }
 function voiceNote(t) { const el = $('v-note'); if (el) el.textContent = t }
+const wait = ms => new Promise(r => setTimeout(r, ms))
+async function packSay(text) {
+  const id = ++sayId
+  try { speechSynthesis.cancel() } catch {}
+  try {
+    if (!rec.bytes) await Promise.race([rec.load(), wait(2000).then(() => { throw new Error('slow') })])
+    if (ac.state !== 'running') await Promise.race([ac.resume(), wait(500)])
+    if (id !== sayId) return
+    if (ac.state !== 'running') throw new Error('audio is blocked')
+    await rec.play(ac, text, rate)
+  } catch { if (id === sayId) deviceSay(text) } // never silent: the device voice takes over
+}
 function say(text) {
   if (!voiceOn) return
   text = tr(text)
+  if (recorded() && ac && rec.has(text)) return packSay(text)
+  deviceSay(text)
+}
+function deviceSay(text) {
+  rec?.stop()
   const cl = vname.startsWith('claude:') ? vname.slice(7) : null
   if (!tts || (vname && !cl)) return webSay(text)
   const id = ++sayId, t0 = performance.now(), opts = {}
@@ -689,7 +714,7 @@ function say(text) {
   // a failure to start (not a later interruption) falls back to the device voice, so the coach is never silent
   done.catch(e => { if (e?.code === 'not_granted') { tts = null; fillVoices() } if (id === sayId && (performance.now() - t0 < 1500 || e?.code === 'not_granted' || e?.code === 'rate_limited')) webSay(text) })
 }
-function hush() { try { tts?.stop() } catch {} try { speechSynthesis.cancel() } catch {} }
+function hush() { sayId++; rec?.stop(); try { tts?.stop() } catch {} try { speechSynthesis.cancel() } catch {} }
 const seg = (id, name, opts, val) => { $(id).innerHTML = opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}>${l}</label>`).join('') }
 seg('lang-seg', 'lang', [['en', 'English'], ['hi', 'हिन्दी']], LANG)
 $('lang').textContent = LANG === 'hi' ? 'English' : 'हिन्दी'; $('lang').lang = LANG === 'hi' ? 'en' : 'hi'
@@ -700,7 +725,7 @@ seg('explain', 'explain', [['always', 'Every time'], ['first', 'First time'], ['
 seg('hum', 'hum', [['1', 'On'], ['0', 'Off']], hum ? '1' : '0')
 fillVoices()
 $('gear').onclick = () => { fillVoices(); openSheet('sh-set') }
-$('v-sel').onchange = e => { vname = e.target.value; store.set('vname', vname); voiceNote('') }
+$('v-sel').onchange = e => { vname = e.target.value; store.set('vname', vname); voiceNote(''); noHindi() }
 $('rate').onchange = e => { rate = e.target.value; store.set('rate', rate) }
 $('explain').onchange = e => { explain = e.target.value; store.set('explain', explain) }
 $('hum').onchange = e => { hum = e.target.value === '1'; store.set('hum', e.target.value) }
@@ -769,6 +794,7 @@ function detect(now) {
 }
 // reference figure: shows the pose for the current step, moving from the start position into it
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches
+for (const id of ['rf-body', 'in-body']) $(id).innerHTML = '<path/>'.repeat(PARTS)
 let refKey = '', refAt = 0, refRaf = 0, introAt = 0
 function drawRef() {
   refRaf = requestAnimationFrame(drawRef)
@@ -793,7 +819,7 @@ function drawRef() {
   }
   const f = figureAt(fig, t, flip)
   for (const pre of P.intro ? ['rf-', 'in-'] : ['rf-']) {
-    $(pre + 'far').style.opacity = f.side ? 0.5 : 1; $(pre + 'far').setAttribute('d', f.far); $(pre + 'near').setAttribute('d', f.near); $(pre + 'spine').setAttribute('d', f.spine)
+    f.parts.forEach((p, i) => { const a = partAttrs(p), el = $(pre + 'body').children[i]; for (const k in a) if (k === 'd' || el.getAttribute(k) !== String(a[k])) el.setAttribute(k, a[k]) })
     $(pre + 'head').setAttribute('cx', f.head[0]); $(pre + 'head').setAttribute('cy', f.head[1])
   }
 }
@@ -864,6 +890,7 @@ function finish() {
   if (secs) $('st-still').textContent = `Longest still stretch: ${secs} second${secs === 1 ? '' : 's'}, in ${best.name.toLowerCase()}.`
   paint()
 }
+const lineLength = t => voiceOn && recorded() ? rec.length(t, rate) : null
 async function begin(cam) {
   unlock()
   if (!routine?.steps.length) return
@@ -880,7 +907,7 @@ async function begin(cam) {
   $('segs').innerHTML = routine.steps.map(() => '<i><b></b></i>').join('')
   $('flip').hidden = !cam; cv.hidden = !cam; $('blind').hidden = cam; $('load').textContent = ''
   stage.classList.toggle('novid', !cam); $('ref').classList.remove('big'); refKey = ''
-  sess = new Session(routine, { say, blind: !cam, explain, steadySound: hum && voiceOn, tr }); closeSheets()
+  sess = new Session(routine, { say, blind: !cam, explain, steadySound: hum && voiceOn, tr, length: lineLength }); closeSheets()
   cancelAnimationFrame(refRaf); refRaf = requestAnimationFrame(drawRef)
   document.body.classList.add('on'); document.querySelector('main').inert = true
   try { lock = await navigator.wakeLock?.request('screen') } catch {}
@@ -888,12 +915,18 @@ async function begin(cam) {
     note = 'Getting the camera ready.'; say(note); paint(); raf = requestAnimationFrame(frame)
     try { await loadPose() } catch (e) {
       $('load').textContent = 'The pose tracker could not load, so this session is voice only.'
-      sess = new Session(routine, { say, blind: true, explain, tr })
+      sess = new Session(routine, { say, blind: true, explain, tr, length: lineLength })
       cv.hidden = true; $('blind').hidden = false; $('flip').hidden = true; stage.classList.add('novid'); pose = { detectForVideo: () => ({}) }
     }
     if (!sess) return
     offset = performance.now(); sess.start(0)
   } else {
+    if (recorded() && voiceOn && !rec.bytes) {
+      const mine = sess; $('load').textContent = 'Loading the voice…'; paint()
+      await Promise.race([rec.load().catch(() => {}), wait(8000)])
+      if (sess !== mine) return
+      $('load').textContent = ''; offset = performance.now(); paused = false; setPause()
+    }
     sess.start(0); paint()
     timer = setInterval(() => { if (!paused) sess.tick(clock(), null); paint(); if (sess.done) finish() }, 200)
   }

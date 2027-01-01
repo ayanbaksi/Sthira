@@ -44,7 +44,7 @@ Sthira (Sanskrit for "steady") watches your pose through the camera, counts reps
 - A session library of 13 templates, filtered by focus: full body, back and belly, core and strength, hips and legs, balance, shoulders and neck, calm. Each can run short, normal or long.
 - A builder for your own sessions: pick from 28 poses, set reps or seconds, reorder, save.
 - English and Hindi (हिन्दी), spoken and on screen. The Hindi is a draft: corrections are very welcome.
-- Voice settings: choose the most natural voice on your device, the speed, and how often poses are explained.
+- A natural recorded coach voice, built in and offline, in English and Hindi. You can switch to a voice from your device, change the speed, and choose how often poses are explained.
 - Before each pose, a full-screen explanation with a moving figure shows how to do it. "Start now" skips it.
 - A small moving reference figure on the camera screen shows each pose. Tap it to enlarge.
 - A camera check at the start tells you aloud how to move the phone or mat until it sees you head to feet.
@@ -86,8 +86,9 @@ Run the tests with `node --test test/*.test.mjs` (Node 22 or newer).
 
 ## How it works
 
-- `index.html`: the page, camera, skeleton drawing and voice (the browser's speech synthesis).
-- `figures.js`: the reference stick figure for each step, shown on the camera screen.
+- `index.html`: the page, camera, skeleton drawing and voice controls.
+- `voice.js`, `voice/`: the recorded coach voice, one clip per sentence. Made by `tools/voice/build.py`; after changing a spoken line, run it again.
+- `figures.js`: the reference figure for each pose, shown on the camera screen.
 - `manifest.webmanifest`, `sw.js`, `icons/`: the installable app shell and offline cache.
 - `coach.js`: joint-angle maths, the routines and the session engine. It has no DOM code, so it can be tested under Node.
 - `steady.js`: the steadiness measure (sway of the shoulders and hips) and the Steady Sound drone. Add `steady: true` to a hold pose to use it.

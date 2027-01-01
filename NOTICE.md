@@ -10,6 +10,10 @@ These files are redistributed unmodified from Google's MediaPipe and are license
 Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
 MediaPipe: https://github.com/google-ai-edge/mediapipe
 
+## Coach voice
+
+The recordings in `voice/` are computer generated with Kokoro-82M (voices `af_heart` and `hf_alpha`), a text-to-speech model released under Apache License 2.0: https://huggingface.co/hexgrad/Kokoro-82M
+
 ## Logos
 
 The Moveboard and Wityliti logos in `assets/` are trademarks of their owners. They are shown to credit the sponsor and the builder and are not covered by the MIT licence.
