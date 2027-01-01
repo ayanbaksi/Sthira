@@ -2,6 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Sides } from '../steady.js'
+import { hi } from '../hi.js'
 import { POSES, Session, buildRoutine, features } from '../coach.js'
 
 // Landmarks use the person's own left (odd) and right (even). bent: which knee is bent.
@@ -36,15 +37,15 @@ test('tree is named for the standing leg, whichever side comes first', () => {
   const a = run('tree', stand, 'lr', [0.005, 0.03]), b = run('tree', stand, 'rl', [0.03, 0.005])
   for (const { b: [r], last } of [a, b]) { assert.equal(r.steadier, 'right'); assert.ok(r.left > r.right); assert.match(last, /In tree, you were steadier on your right leg\.$/) }
 })
-test('warrior two is named for the bent knee', () => assert.match(run('warrior2', warrior, 'lr', [0.005, 0.03]).last, /steadier with your left knee bent\.$/))
+test('warrior two is named for the bent knee', () => assert.match(run('warrior2', warrior, 'lr', [0.005, 0.03]).last, /In warrior two, you were steadier with your left knee bent\.$/))
 test('twist is named for where the knees go, and plays no hum', () => {
   const { last, levels, s } = run('twist', twist, 'lr', [0.03, 0.005])
-  assert.match(last, /In lying twist, you were steadier with your knees to the right\.$/)
+  assert.match(last, /In the lying twist, you were steadier with your knees to the right\.$/)
   assert.equal(levels.length, 0); assert.equal(s.stillest, null)
 })
 test('equal sides are called about the same', () => {
   const { b, last } = run('tree', stand, 'lr', [0.015, 0.016])
-  assert.equal(b[0].steadier, null); assert.match(last, /about the same on both sides\.$/)
+  assert.equal(b[0].steadier, null); assert.match(last, /both sides were about the same\.$/)
 })
 test('the sway is close to the real one', () => { const [r] = run('tree', stand, 'lr', [0.02, 0.04]).b; assert.ok(Math.abs(r.left / r.right - 2) < 0.1, JSON.stringify(r)); assert.ok(r.right > 0.006 && r.right < 0.02, String(r.right)) })
 test('no comparison in voice only', () => { const { b, last } = run('tree', stand, 'lr', [0, 0], { blind: true }); assert.deepEqual(b, []); assert.doesNotMatch(last, /steadier|same/) })
@@ -53,4 +54,5 @@ test('no comparison from one side, or from too few seconds', () => {
   s.add('tree', 'right', 0.03, 4); assert.equal(s.compare('tree'), null)
   s.add('tree', 'right', 0.03, 2); assert.equal(s.compare('tree').steadier, 'left')
 })
-test('every tracked pose with two sides is compared', () => { for (const p of Object.values(POSES)) assert.equal(!!p.sides, !!(p.sided && p.inPose)) })
+test('every tracked pose with two sides is compared', () => { for (const p of Object.values(POSES)) { assert.equal(!!p.sides, !!(p.sided && p.inPose)); assert.equal(!!p.sideText, !!p.sides) } })
+test('the finish screen has Hindi for the sway numbers', () => { const m = new Set(); for (const t of ['Left 0.9 cm', 'Right 2.5 cm', 'Average sway, estimated by the camera. Less is steadier.']) hi(t, m); assert.deepEqual([...m], []) })

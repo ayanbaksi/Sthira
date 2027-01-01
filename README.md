@@ -1,14 +1,53 @@
+<div align="center">
+
+<img src="icons/icon-192.png" width="96" alt="Sthira icon">
+
 # Sthira
 
-Sthira (Sanskrit for "steady") is a beginner yoga coach that runs in the browser. It watches your pose through the camera, counts reps and holds, and corrects you by voice.
+**Your steady yoga coach, in the browser.**
 
-**Try it:** https://sush0408.github.io/Sthira/
+Sthira (Sanskrit for "steady") watches your pose through the camera, counts reps and holds, and guides you by voice. No account, no server, nothing leaves your device.
+
+<a href="https://sush0408.github.io/Sthira/"><img src="https://img.shields.io/badge/Try%20it%20live-f6b21b?style=for-the-badge&logoColor=2a1808&labelColor=2a1808" alt="Try it live"></a>
+
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2a1808" alt="MIT licence"></a>
+<img src="https://img.shields.io/badge/PWA-installable%2C%20offline-a80f4a" alt="Installable PWA, works offline">
+<img src="https://img.shields.io/badge/privacy-on--device-2a1808" alt="Runs on-device">
+<a href="https://github.com/sush0408/Sthira/labels/good%20first%20issue"><img src="https://img.shields.io/github/issues/sush0408/Sthira/good%20first%20issue?color=f6b21b&label=good%20first%20issues" alt="Good first issues"></a>
+
+<br>
+
+<a href="https://sush0408.github.io/Sthira/"><img src="docs/screenshots.png" alt="Sthira on a phone: the home page, the progress page (sample data), the animated pose explanation and a pose in progress" width="880"></a>
+
+<br><br>
+
+<table>
+  <tr>
+    <td align="center" width="440">
+      <sub>TITLE SPONSOR</sub><br><br>
+      <a href="https://moveboard.in"><img src="assets/moveboard.jpg" alt="Moveboard" height="64"></a>
+    </td>
+    <td align="center" width="440">
+      <sub>BUILT BY</sub><br><br>
+      <a href="https://wityliti.io"><img src="assets/wityliti.png" alt="Wityliti" height="64"></a><br>
+      <a href="https://wityliti.io"><b>Wityliti</b></a>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+## What it does
 
 - No server and no account. Pose tracking runs on your device, and video never leaves it.
 - Works in Chrome and Safari on phone, iPad and laptop.
-- A session library of 10 templates, filtered by focus: full body, back and belly, core and strength, hips and legs, balance, shoulders and neck, calm. Each can run short, normal or long.
-- A builder for your own sessions: pick from 22 poses, set reps or seconds, reorder, save.
-- Voice settings: choose the most natural voice on your device, the speed, and how often poses are explained.
+- A session library of 13 templates, filtered by focus: full body, back and belly, core and strength, hips and legs, balance, shoulders and neck, calm. Each can run short, normal or long.
+- A builder for your own sessions: pick from 28 poses, set reps or seconds, reorder, save.
+- Progress: minutes per week, days against your goal, and for camera-tracked poses how depth, stillness, time in the pose and corrections change over time. A change is only reported after 6 sessions and when it is bigger than camera error.
+- A suggested session each day, with the reason.
+- Your data stays yours: back up to a file, export a spreadsheet, or keep a copy in your own Google Drive once the site owner [turns it on](docs/google-drive.md). There is no Sthira server. See [privacy](https://sush0408.github.io/Sthira/privacy.html).
+- English and Hindi (हिन्दी), spoken and on screen. The Hindi is a draft: corrections are very welcome.
+- A natural recorded coach voice, built in and offline, in English and Hindi. You can switch to a voice from your device, change the speed, and choose how often poses are explained.
 - Before each pose, a full-screen explanation with a moving figure shows how to do it. "Start now" skips it.
 - A small moving reference figure on the camera screen shows each pose. Tap it to enlarge.
 - A camera check at the start tells you aloud how to move the phone or mat until it sees you head to feet.
@@ -51,22 +90,53 @@ Run the tests with `node --test test/*.test.mjs` (Node 22 or newer).
 
 ## How it works
 
-- `index.html`: the page, camera, skeleton drawing and voice (the browser's speech synthesis).
-- `figures.js`: the reference stick figure for each step, shown on the camera screen.
+- `index.html`: the page, camera, skeleton drawing and voice controls.
+- `voice.js`, `voice/`: the recorded coach voice, one clip per sentence. Made by `tools/voice/build.py`; after changing a spoken line, run it again.
+- `figures.js`: the reference figure for each pose, shown on the camera screen.
 - `manifest.webmanifest`, `sw.js`, `icons/`: the installable app shell and offline cache.
 - `coach.js`: joint-angle maths, the routines and the session engine. It has no DOM code, so it can be tested under Node.
 - `steady.js`: the steadiness measure (sway of the shoulders and hips) and the Steady Sound drone. Add `steady: true` to a hold pose to use it. It also compares left with right for poses that have `sides`.
+- `progress.js`: practice log format, merging two copies, trends and suggestions. Plain logic, no browser code.
+- `drive.js` and `config.js`: optional Google Drive backup.
 - `vendor/` and `model/`: MediaPipe Pose Landmarker (see `NOTICE.md`).
 
 `POSES` in `coach.js` holds every pose: `reps` poses give a signal that swings (such as hip angle in bridge), `hold` poses give an `inPose` test and a spoken `fix`. A pose without a `ready` test is timed instead of tracked. `TEMPLATES` lists the sessions as `[pose, target]` items. To add a pose, add an entry to `POSES` and a figure with the same id to `figures.js`.
 
 ## Native apps
 
-Planned. `coach.js` has no browser code in it, so the same pose rules and session engine can drive a native shell. The likely first step is wrapping this web app with Capacitor for the Play Store and App Store, then moving the camera and pose tracking to the native MediaPipe SDKs if performance needs it.
+Planned. Apple Health and Android's Health Connect can only be reached from a native app, so they come with it. `coach.js` has no browser code in it, so the same pose rules and session engine can drive a native shell. The likely first step is wrapping this web app with Capacitor for the Play Store and App Store, then moving the camera and pose tracking to the native MediaPipe SDKs if performance needs it.
 
 ## Contributing
 
 Useful help: testing with real bodies and reporting where it miscounts, tuning thresholds, adding poses (surya namaskar is the obvious next one), and voices in Indian languages.
+
+## Contributors
+
+Thanks to everyone who has improved Sthira.
+
+- [Ayan Baksi](https://github.com/ayanbaksi): Steady Sound, the hum that settles as you become still ([#15](https://github.com/sush0408/Sthira/pull/15)), and the contributing guide for it ([#16](https://github.com/sush0408/Sthira/pull/16))
+
+Your name belongs here too: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Built by and sponsored by
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <sub>TITLE SPONSOR</sub><br><br>
+      <a href="https://moveboard.in"><img src="assets/moveboard.jpg" alt="Moveboard" height="72"></a><br><br>
+      Home wall bars for training at home.<br>Moveboard backs Sthira so that anyone can practise for free.
+    </td>
+    <td align="center" width="50%">
+      <sub>BUILT BY</sub><br><br>
+      <a href="https://wityliti.io"><img src="assets/wityliti.png" alt="Wityliti" height="72"></a><br>
+      <a href="https://wityliti.io"><b>Wityliti</b></a><br>
+      Sthira is designed, built and maintained by the team at Wityliti.
+    </td>
+  </tr>
+</table>
+
+Want to support Sthira too? Open an issue or get in touch through [Wityliti](https://wityliti.io).
 
 ## Licence
 

@@ -15,9 +15,13 @@ Open http://localhost:8000. The camera needs `localhost` or `https`.
 ## Where things are
 
 - `coach.js`: the pose rules (`POSES`), the session library (`TEMPLATES`) and the session engine. It has no browser code, so you can test it under Node.
+- `steady.js`: the Steady Sound: how still the body is, and the drone that follows it. Add `steady: true` to a hold pose in `POSES` to use it.
+- `test/`: tests with simulated bodies. Run them with `node --test test/*.test.mjs` (Node 22 or newer).
+- `hi.js`: Hindi text, keyed by the exact English sentence. If you change or add an English line, add its Hindi too; `test/hi.test.mjs` lists what is missing.
+- `voice/`: a recorded clip for every sentence. If you change a spoken line, `test/voice.test.mjs` fails until the packs are rebuilt with `tools/voice/build.py`. If you can't run it, say so in the pull request and a maintainer will.
 - `figures.js`: the stick figure for each pose, keyed by the same id as in `POSES`.
 - `index.html`: the page, camera, drawing, voice and all UI.
-- `sw.js`: the offline cache. Bump the `CACHE` name when you change any file, or installed apps keep the old version.
+- `sw.js`: the offline cache. The deploy stamps its `CACHE` name with the commit, so installed apps pick up each new version.
 
 ## The most useful help
 
@@ -34,7 +38,7 @@ Open http://localhost:8000. The camera needs `localhost` or `https`.
 - No tracking, analytics or uploads. Video must stay on the device.
 - No frameworks or build tools. Plain HTML, CSS and JavaScript modules.
 - Check your change in a phone-sized window, in portrait and landscape, and in voice-only mode.
-- Deploys: the live site is served from the `gh-pages` branch, which maintainers update from `main`.
+- Deploys: every push to `main` runs the tests and publishes to the `gh-pages` branch, which serves the live site.
 
 ## Pull requests
 
